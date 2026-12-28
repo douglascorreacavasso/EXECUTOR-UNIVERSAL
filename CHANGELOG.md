@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.1.0-d10.candidate.1 — 28/12/2026
+
+- Perfil opt-in de autorização estática por critério e verificação independente do resultado; sonda Windows por missão candidata e isolada.
+- 21 novos testes + 201 regressões: 222/222.
+- Word D10, fontes DOT e perfil D10 versionados; D9 preservado.
+
 ## 0.1.0-d9.candidate.1 — 28/12/2026
 
 - Sonda candidata Windows por handle relativo de raiz confiável, dupla observação, metadados e hash, isolada do catálogo de execução.

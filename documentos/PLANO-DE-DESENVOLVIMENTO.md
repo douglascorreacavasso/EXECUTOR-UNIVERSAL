@@ -85,3 +85,9 @@ D9: implementar I/O nativo Windows isolado em laboratório real, validar handles
 53 testes próprios, 6 novos. Double de API: duas aberturas e fechamentos, leituras e métricas; recusa raiz divergente/reparse, filho reparse, múltiplos links, volume distinto, tamanho excessivo, alteração de metadados entre observações, mudança de identidade, nomes inseguros. NativeWindows recusa Linux; catálogo Windows não habilitado. Nenhum teste chamou a API Windows real.
 
 D10: executar ensaio nativo em Windows autorizado, revisar assinatura ABI/handling de erros e identidade do volume, concorrência e reparse na raiz/ancestrais; implementar binding de raiz, autorização por missão, recibos e integração do catálogo apenas após gate. [Evidências](VERIFICACAO-D9.md), [Word](ARQUITETURA-D9.docx).
+
+## Checkpoint D10
+
+60 testes próprios, sete novos. POSIX real em temporários: hash/tamanho estritos, idempotência e catálogo mínimo; path, tarefa, capacidade e escopo divergentes recusados antes de recibos. Digest/tamanho incompatíveis retornam falha, sem evidência de sucesso; binding impede alterar perfil no mesmo DB. Critério dinâmico recusado. Sonda Windows em double: autorização de tarefa/caminho, duas observações e resultado de critério, sem recibo; recusa dependências sem prova. Nenhuma chamada Windows real.
+
+D11: executar os ensaios Windows D9/D10 em laboratório autorizado, validar identidade de raiz e concorrência reais, recibos e dependências; avaliar efeitos reversíveis em sandbox separada sem promover automaticamente. [Evidências](VERIFICACAO-D10.md), [Word](ARQUITETURA-D10.docx).

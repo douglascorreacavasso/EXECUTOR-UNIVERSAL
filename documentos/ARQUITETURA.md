@@ -396,3 +396,23 @@ flowchart TD
 ```
 
 [Word](ARQUITETURA-D9.docx), fontes [componentes](diagramas/D9-componentes.dot), [fluxograma](diagramas/D9-fluxo.dot) e [perfil](../contratos/PERFIL-D9.md).
+
+## D10 — mudanças de arquitetura
+
+Perfil opt-in de autorização estática por critério e verificação independente do resultado; sonda Windows por missão candidata e isolada.
+
+```mermaid
+flowchart TD
+ A[Missão local e comando tipado] --> B{Grant estático corresponde?}
+ B -->|Não| N[Recusar sem I/O]
+ B -->|Sim| C{Plataforma / perfil}
+ C -->|POSIX estrito| D[Política e dependências verificadas]
+ D --> E[Duas observações reais]
+ E --> F{Critério satisfeito?}
+ F -->|Sim| G[Recibo verificado]
+ F -->|Não| H[Recibo de falha]
+ C -->|Sonda Windows local| I[Handle autorizado, sem dependências/listagem]
+ I --> J[Dados candidatos e critério; sem recibo]
+```
+
+[Word](ARQUITETURA-D10.docx), fontes [componentes](diagramas/D10-componentes.dot), [fluxograma](diagramas/D10-fluxo.dot) e [perfil](../contratos/PERFIL-D10.md).

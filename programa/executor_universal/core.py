@@ -25,12 +25,15 @@ def valid_needle(needle):
     return isinstance(needle,str) and 1 <= len(needle) <= 80 and needle.isprintable() and '"' not in needle and bool(needle.strip())
 
 class Executor:
-    def __init__(self, db_path, root, authorized_mission):
+    def __init__(self, db_path, root, authorized_mission, *, strict_static=False):
         # A configuração local confiável é independente da mensagem EXEGESE.
         validate("mission", authorized_mission)
         if not platform_profile()["available"]:
             raise RuntimeError("adaptador não homologado nesta plataforma")
         self.policy = json.loads(canonical(authorized_mission))
+        if type(strict_static) is not bool:raise ValueError("perfil inválido")
+        from .static_grants import StaticGrants
+        self.grants=StaticGrants(self.policy) if strict_static else None
         search=[c for c in self.policy["criteria"] if c["predicate_id"] in ("files.locate_sha256","files.locate_text","files.locate_lines")]
         self.search=None
         if search:
@@ -61,7 +64,7 @@ class Executor:
         self.db.execute("CREATE TABLE IF NOT EXISTS receipts (id TEXT PRIMARY KEY, request TEXT NOT NULL, receipt TEXT NOT NULL, evidence TEXT)")
         self.db.execute("CREATE TABLE IF NOT EXISTS binding (id INTEGER PRIMARY KEY CHECK(id=1), config TEXT NOT NULL)")
         st = os.fstat(self.rootfd)
-        binding = digest([self.policy, str(self.root), st.st_dev, st.st_ino])
+        binding = digest([self.policy, str(self.root), st.st_dev, st.st_ino]+(["strict-static-d10"] if strict_static else []))
         with self.db:
             self.db.execute("INSERT OR IGNORE INTO binding VALUES(1,?)", (binding,))
             matching = self.db.execute("SELECT config FROM binding WHERE id=1").fetchone()[0] == binding
@@ -76,6 +79,7 @@ class Executor:
 
     def _check(self, cmd):
         m = self.policy
+        if self.grants is not None:self.grants.check(cmd)
         c = cmd["capability"]
         if cmd["scope"] != m["scope"] or cmd["mission_id"] != m["mission_id"]:
             raise PermissionError("escopo não autorizado localmente")
@@ -116,7 +120,8 @@ class Executor:
     def catalog(self):
         if "read_only" not in self.policy["allowed_effects"]:
             return {}
-        return {c: {"version": "1.0.0", "effect": "read_only"} for c in sorted(CAPS)
+        caps=CAPS if self.grants is None else CAPS & self.grants.capabilities()
+        return {c: {"version": "1.0.0", "effect": "read_only"} for c in sorted(caps)
                 if c in self.policy["allowed_capabilities"]}
 
     def _rows(self):
@@ -233,6 +238,8 @@ class Executor:
                 second = self._observe(cmd, deadline)
                 if first != second or time.monotonic() >= deadline:
                     raise ValueError("observações divergentes ou prazo excedido")
+                if self.grants is not None and not self.grants.criterion_met(cmd,second):
+                    raise ValueError("critério estático não comprovado")
                 evidence = second
                 fingerprint = digest(evidence)
                 verification.update(status="passed", evidence_sha256=fingerprint,

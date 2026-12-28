@@ -1,6 +1,6 @@
 # EXECUTOR UNIVERSAL — Motor de Execução Adaptativa
 
-**Versão candidata:** 0.1.0-d9.candidate.1 · 28/12/2026  
+**Versão candidata:** 0.1.0-d10.candidate.1 · 28/12/2026  
 **Direção:** Douglas Corrêa Cavasso  
 **Estado:** quinto piloto funcional em Linux, aprendizado especializado e processos separados; não homologado.
 
@@ -9,9 +9,9 @@ Executor Universal recebe uma ação tipada, verifica a autorização e a capaci
 - [Arquitetura e requisitos](documentos/ARQUITETURA.md)
 - [Roadmap e testes](documentos/PLANO-DE-DESENVOLVIMENTO.md)
 - [Integração entre os três programas](documentos/INTEGRACAO-TRIADE.md)
-- [Arquitetura e diagramas em Word](documentos/ARQUITETURA-D9.docx)
-- [Perfil de execução D9](contratos/PERFIL-D9.md)
-- [Evidência de testes D9](documentos/VERIFICACAO-D9.md)
+- [Arquitetura e diagramas em Word](documentos/ARQUITETURA-D10.docx)
+- [Perfil de execução D10](contratos/PERFIL-D10.md)
+- [Evidência de testes D10](documentos/VERIFICACAO-D10.md)
 - [Perfil de execução D4](contratos/PERFIL-D4.md)
 - [Evidência de testes D4](documentos/VERIFICACAO-D4.md)
 - [Perfil de execução D3](contratos/PERFIL-D3.md)
@@ -82,3 +82,11 @@ Sonda candidata Windows por handle relativo de raiz confiável, dupla observaç�
 53 testes próprios, 6 novos. Double de API: duas aberturas e fechamentos, leituras e métricas; recusa raiz divergente/reparse, filho reparse, múltiplos links, volume distinto, tamanho excessivo, alteração de metadados entre observações, mudança de identidade, nomes inseguros. NativeWindows recusa Linux; catálogo Windows não habilitado. Nenhum teste chamou a API Windows real.
 
 [Word D9](documentos/ARQUITETURA-D9.docx) · [Perfil D9](contratos/PERFIL-D9.md) · [Evidência D9](documentos/VERIFICACAO-D9.md). Candidato, não homologado.
+
+## Piloto D10
+
+Perfil opt-in de autorização estática por critério e verificação independente do resultado; sonda Windows por missão candidata e isolada.
+
+60 testes próprios, sete novos. POSIX real em temporários: hash/tamanho estritos, idempotência e catálogo mínimo; path, tarefa, capacidade e escopo divergentes recusados antes de recibos. Digest/tamanho incompatíveis retornam falha, sem evidência de sucesso; binding impede alterar perfil no mesmo DB. Critério dinâmico recusado. Sonda Windows em double: autorização de tarefa/caminho, duas observações e resultado de critério, sem recibo; recusa dependências sem prova. Nenhuma chamada Windows real.
+
+[Word D10](documentos/ARQUITETURA-D10.docx) · [Perfil D10](contratos/PERFIL-D10.md) · [Evidência D10](documentos/VERIFICACAO-D10.md). Candidato, não homologado.

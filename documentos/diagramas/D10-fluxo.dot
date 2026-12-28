@@ -1,0 +1,18 @@
+digraph G {
+graph [bgcolor="white",rankdir=TB,pad="0.14",nodesep="0.24",ranksep="0.36",dpi=190];
+node [shape=box,style="rounded,filled",fillcolor="#EAF2F6",color="#647F8D",fontname="DejaVu Sans",fontsize=13,margin="0.13,0.08"];
+edge [color="#647F8D",fontname="DejaVu Sans",fontsize=10,arrowsize=0.65];
+A [label="Missão e comando"];
+B [label="Grant estático válido?",shape=diamond,fillcolor="#FFF1CE"];
+N [label="Recusar antes de I/O",fillcolor="#F7DFDF"];
+C [label="Perfil POSIX ou sonda?",shape=diamond,fillcolor="#FFF1CE"];
+D [label="POSIX: validar dependências"];
+E [label="Duas observações"];
+F [label="Critério satisfeito?",shape=diamond,fillcolor="#FFF1CE"];
+G [label="Recibo verificado",fillcolor="#DDF2E5"];
+H [label="Recibo de falha",fillcolor="#F7DFDF"];
+I [label="Sonda Windows: sem deps/listagem"];
+J [label="Handle e duas observações"];
+K [label="Candidato + critério, sem recibo",fillcolor="#FFF1CE"];
+A -> B; B -> N [label="não"]; B -> C [label="sim"]; C -> D [label="POSIX"]; D -> E -> F; F -> G [label="sim"]; F -> H [label="não"]; C -> I [label="Windows"]; I -> J -> K; {rank=same; D; I}
+}
