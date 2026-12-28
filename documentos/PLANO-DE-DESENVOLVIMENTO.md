@@ -57,3 +57,7 @@ Linux POSIX testado; sonda de Windows simulada recusa adaptador. Windows real re
 ## Checkpoint D4 — candidato local
 
 Operações POSIX read-only D3 preservadas; sem adaptador Windows homologado, sem servidor remoto, sem shell arbitrário, sem instalações ou escrita nos alvos. [Evidências](VERIFICACAO-D4.md). Próximo corte: conector real do portfólio com autorização/configuração explícita, ampliar classes de missões e exploração, testar classificação de erros de interpretação e aprendizagem independente. Preparar adaptador Windows em ambiente apropriado e homologar antes de declarar suporte.
+
+## Checkpoint D5
+
+Ranking é recomendação, não substituição semântica nem alteração da política; não aumenta autorização nem instala adaptador. POSIX read-only; Windows não homologado. [Evidências](VERIFICACAO-D5.md). Próxima rodada: preparar conector de propostas real do portfólio, mais metas verificáveis, adaptador Windows em ambiente apropriado. Gate documental: documento de Word com diagramas desenhados e conferidos em cada versão de arquitetura, junto do README e Markdown técnico.

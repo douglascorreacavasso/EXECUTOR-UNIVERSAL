@@ -4,6 +4,7 @@ import json
 import sys
 from pathlib import Path
 from .core import Executor
+from .experience import OperationalExecutor
 from .protocolo import canonical,digest,validate
 from .wire import MAX_WIRE,load,response
 
@@ -16,7 +17,7 @@ def handle(req,config):
     try:
         if not ((op=="catalog" and a=={}) or (op in ("execute","lookup") and set(a)=={"command"})):
             raise PermissionError("operação não permitida")
-        x=Executor(config["db"],config["root"],m)
+        x=(OperationalExecutor(config["db"],config["root"],m,config["learning_db"]) if "learning_db" in config else Executor(config["db"],config["root"],m))
         try:
             if op=="catalog": return response(req,"ok",{"catalog":x.catalog()})
             outcome=x.execute(a["command"]) if op=="execute" else x.lookup(a["command"])
@@ -30,7 +31,7 @@ def handle(req,config):
 def main():
     p=argparse.ArgumentParser();p.add_argument("--config",required=True);a=p.parse_args()
     config=json.loads(Path(a.config).read_text(encoding="utf-8"))
-    if type(config) is not dict or set(config)!={"mission","db","root"}: return 2
+    if type(config) is not dict or set(config) not in ({"mission","db","root"},{"mission","db","root","learning_db"}): return 2
     try:
         req=load(sys.stdin.buffer.read(MAX_WIRE+1))
         if req["kind"]!="rpc.request": return 2

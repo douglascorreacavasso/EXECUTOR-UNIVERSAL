@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.1.0-d5.candidate.1 — 28/12/2026
+
+- Busca textual autorizada com literal vinculado à política, consulta de recibo do seed e telemetria operacional própria, com ranking descritivo das capacidades autorizadas por observações revalidadas; worker permite banco opcional.
+- 16 novos testes e 107 regressões: 123/123.
+- Arquitetura Word com desenhos visuais passa a ser entregável obrigatório por versão.
+
 ## 0.1.0-d4.candidate.1 — 28/12/2026
 
 - Worker local independente recebe apenas catálogo, execução e consulta de recibo via envelope; autorização vem da configuração local e vínculo persistido, não da mensagem recebida.

@@ -1,14 +1,17 @@
 # EXECUTOR UNIVERSAL — Motor de Execução Adaptativa
 
-**Versão candidata:** 0.1.0-d4.candidate.1 · 28/12/2026  
+**Versão candidata:** 0.1.0-d5.candidate.1 · 28/12/2026  
 **Direção:** Douglas Corrêa Cavasso  
-**Estado:** quarto piloto funcional local com processos separados, somente leitura, não homologado.
+**Estado:** quinto piloto funcional em Linux, aprendizado especializado e processos separados; não homologado.
 
 Executor Universal recebe uma ação tipada, verifica a autorização e a capacidade disponível, seleciona o adaptador compatível, realiza a ação de forma controlada e devolve recibo verificável. Universal significa núcleo extensível e adaptável, não permissão ilimitada ou suporte imediato a todos os sistemas.
 
 - [Arquitetura e requisitos](documentos/ARQUITETURA.md)
 - [Roadmap e testes](documentos/PLANO-DE-DESENVOLVIMENTO.md)
 - [Integração entre os três programas](documentos/INTEGRACAO-TRIADE.md)
+- [Arquitetura e diagramas em Word](documentos/ARQUITETURA-D5.docx)
+- [Perfil de execução D5](contratos/PERFIL-D5.md)
+- [Evidência de testes D5](documentos/VERIFICACAO-D5.md)
 - [Perfil de execução D4](contratos/PERFIL-D4.md)
 - [Evidência de testes D4](documentos/VERIFICACAO-D4.md)
 - [Perfil de execução D3](contratos/PERFIL-D3.md)
@@ -47,3 +50,9 @@ Linux POSIX testado; sonda de Windows simulada recusa adaptador. Windows real re
 Worker local independente recebe apenas catálogo, execução e consulta de recibo via envelope; autorização vem da configuração local e vínculo persistido, não da mensagem recebida.
 
 Operações POSIX read-only D3 preservadas; sem adaptador Windows homologado, sem servidor remoto, sem shell arbitrário, sem instalações ou escrita nos alvos.
+
+## Piloto D5
+
+Busca textual autorizada com literal vinculado à política, consulta de recibo do seed e telemetria operacional própria, com ranking descritivo das capacidades autorizadas por observações revalidadas; worker permite banco opcional.
+
+Ranking é recomendação, não substituição semântica nem alteração da política; não aumenta autorização nem instala adaptador. POSIX read-only; Windows não homologado.

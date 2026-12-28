@@ -1,6 +1,6 @@
 # Executor Universal — arquitetura de software multiplataforma
 
-**Design v0.1.0-draft.1 | 28/12/2026 | Estado: design original (D0); implementações parciais D1/D2/D3/D4 abaixo.**
+**Design v0.1.0-draft.1 | 28/12/2026 | Estado: design original (D0); implementações parciais D1/D2/D3/D4/D5 abaixo.**
 
 ## 1. Propósito e responsabilidade
 
@@ -286,3 +286,26 @@ flowchart TD
 ```
 
 [Perfil](../contratos/PERFIL-D4.md) · [Evidências](VERIFICACAO-D4.md).
+
+## Implementação parcial D5
+
+Busca textual autorizada com literal vinculado à política, consulta de recibo do seed e telemetria operacional própria, com ranking descritivo das capacidades autorizadas por observações revalidadas; worker permite banco opcional.
+
+Ranking é recomendação, não substituição semântica nem alteração da política; não aumenta autorização nem instala adaptador. POSIX read-only; Windows não homologado.
+
+```mermaid
+flowchart TD
+ A[Missão autorizada] --> I[ÍMPETO descobre e prioriza]
+ I --> X[EXEGESE interpreta]
+ X --> C{Ambíguo?}
+ C -->|Sim| H[Alias ensinado e revalidado ou esclarecimento]
+ C -->|Não| E[Comando tipado]
+ H --> E
+ E --> V[Executor política local e evidência]
+ V --> T[Telemetria de capacidade]
+ V --> R[Recibo para ÍMPETO]
+ R --> L[Feedback por objetivo verificado]
+ L --> I
+```
+
+[Documento Word com diagramas](ARQUITETURA-D5.docx) · [Perfil](../contratos/PERFIL-D5.md) · [Prova](VERIFICACAO-D5.md). A cada revisão de arquitetura, atualizar os fluxogramas e desenhos visuais no Word, não somente texto Mermaid.

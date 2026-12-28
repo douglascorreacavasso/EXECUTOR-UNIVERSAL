@@ -30,18 +30,24 @@ class Executor:
         if not platform_profile()["available"]:
             raise RuntimeError("adaptador não homologado nesta plataforma")
         self.policy = json.loads(canonical(authorized_mission))
-        search = [c for c in self.policy["criteria"] if c["predicate_id"]=="files.locate_sha256"]
-        self.search = None
+        search=[c for c in self.policy["criteria"] if c["predicate_id"] in ("files.locate_sha256","files.locate_text")]
+        self.search=None
         if search:
-            a=search[0]["arguments"]
-            if (len(self.policy["criteria"])!=1 or set(a)!={"sha256","max_candidates"}
-                or not isinstance(a["sha256"],str) or not re.fullmatch("[a-f0-9]{64}",a["sha256"])
-                or type(a["max_candidates"]) is not int or not 1<=a["max_candidates"]<=49
-                or a["max_candidates"]+1>self.policy["budget"]["max_tasks"]
-                or not {"files.list","files.sha256"}<=set(self.policy["allowed_capabilities"])
-                or "read_only" not in self.policy["allowed_effects"]):
+            a=search[0]["arguments"];pred=search[0]["predicate_id"]
+            if (len(self.policy["criteria"])!=1 or type(a.get("max_candidates")) is not int
+                or not 1<=a["max_candidates"]<=49 or a["max_candidates"]+1>self.policy["budget"]["max_tasks"]):
+                raise PermissionError("limite de busca inválido")
+            if pred=="files.locate_sha256":
+                if set(a)!={"sha256","max_candidates"} or not isinstance(a["sha256"],str) or not re.fullmatch("[a-f0-9]{64}",a["sha256"]):
+                    raise PermissionError("digest inválido")
+                cap="files.sha256"
+            else:
+                if set(a)!={"needle","min_count","max_candidates"} or not valid_needle(a["needle"]) or type(a["min_count"]) is not int or not 1<=a["min_count"]<=1048576:
+                    raise PermissionError("critério textual inválido")
+                cap="files.text_count"
+            if not {"files.list",cap}<=set(self.policy["allowed_capabilities"]) or "read_only" not in self.policy["allowed_effects"]:
                 raise PermissionError("política de busca inválida")
-            self.search=a
+            self.search={**a,"capability":cap}
         self.root = Path(root).resolve(strict=True)
         self.rootfd = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         self.db = sqlite3.connect(db_path)
@@ -90,7 +96,8 @@ class Executor:
             if c=="files.list":
                 if cmd["task_id"]!="task-001" or cmd["depends_on"] or i!={"path":".","max_entries":50}:
                     raise PermissionError("listagem fora do plano de busca")
-            elif c=="files.sha256":
+            elif c==self.search["capability"]:
+                if c=="files.text_count" and i["needle"]!=self.search["needle"]:raise PermissionError("literal fora da busca")
                 tid=cmd["task_id"]
                 if (not re.fullmatch(r"task-[0-9]{3}",tid) or not 2<=int(tid[5:])<=self.search["max_candidates"]+1
                     or cmd["depends_on"]!=["task-001"]):
@@ -116,7 +123,7 @@ class Executor:
                      and r["status"] == "succeeded" and not r["fixture"]}
         if not set(cmd["depends_on"]).issubset(completed):
             raise PermissionError("predecessor sem recibo local verificado")
-        if self.search is not None and cmd["capability"]=="files.sha256":
+        if self.search is not None and cmd["capability"]==self.search["capability"]:
             found=False
             for receipt, evidence in self.db.execute("SELECT receipt,evidence FROM receipts"):
                 r=json.loads(receipt)
@@ -233,7 +240,7 @@ class Executor:
             receipt = {
                 **{k: cmd[k] for k in ("schema_version", "mission_id", "task_id", "command_id", "scope")},
                 "receipt_id": "receipt-" + key, "command_sha256": request,
-                "adapter_id": "posix-readonly-d3", "adapter_version": "1.2.0",
+                "adapter_id": "posix-readonly-d5", "adapter_version": "1.3.0",
                 "status": status, "effect_status": effects, "verification": verification,
                 "result_summary": summary, "started_at": started, "ended_at": utc(), "fixture": False,
             }
