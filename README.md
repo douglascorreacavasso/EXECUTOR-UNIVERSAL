@@ -1,14 +1,16 @@
 # EXECUTOR UNIVERSAL — Motor de Execução Adaptativa
 
-**Versão candidata:** 0.1.0-d3.candidate.1 · 28/12/2026  
+**Versão candidata:** 0.1.0-d4.candidate.1 · 28/12/2026  
 **Direção:** Douglas Corrêa Cavasso  
-**Estado:** terceiro piloto funcional local em candidato, somente leitura, não homologado.
+**Estado:** quarto piloto funcional local com processos separados, somente leitura, não homologado.
 
 Executor Universal recebe uma ação tipada, verifica a autorização e a capacidade disponível, seleciona o adaptador compatível, realiza a ação de forma controlada e devolve recibo verificável. Universal significa núcleo extensível e adaptável, não permissão ilimitada ou suporte imediato a todos os sistemas.
 
 - [Arquitetura e requisitos](documentos/ARQUITETURA.md)
 - [Roadmap e testes](documentos/PLANO-DE-DESENVOLVIMENTO.md)
 - [Integração entre os três programas](documentos/INTEGRACAO-TRIADE.md)
+- [Perfil de execução D4](contratos/PERFIL-D4.md)
+- [Evidência de testes D4](documentos/VERIFICACAO-D4.md)
 - [Perfil de execução D3](contratos/PERFIL-D3.md)
 - [Evidência de testes D3](documentos/VERIFICACAO-D3.md)
 - [Levantamento de integração](documentos/PORTFOLIO-D3.md)
@@ -39,3 +41,9 @@ Adaptador POSIX com detecção de APIs requeridas; Linux testado, Windows/macOS/
 Contagem literal de ocorrências em UTF-8, evidência sem texto bruto, sonda de plataforma e verificação independente de nomes/candidatos derivados da listagem real.
 
 Linux POSIX testado; sonda de Windows simulada recusa adaptador. Windows real requer implementação e ensaio de isolamento, ainda não há agente Windows.
+
+## Piloto D4
+
+Worker local independente recebe apenas catálogo, execução e consulta de recibo via envelope; autorização vem da configuração local e vínculo persistido, não da mensagem recebida.
+
+Operações POSIX read-only D3 preservadas; sem adaptador Windows homologado, sem servidor remoto, sem shell arbitrário, sem instalações ou escrita nos alvos.

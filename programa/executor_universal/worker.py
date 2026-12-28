@@ -1,0 +1,42 @@
+"""Worker Executor: autoridade proveniente exclusivamente de configuração local."""
+import argparse
+import json
+import sys
+from pathlib import Path
+from .core import Executor
+from .protocolo import canonical,digest,validate
+from .wire import MAX_WIRE,load,response
+
+def handle(req,config):
+    m=config["mission"]
+    validate("mission",m)
+    if req["kind"]!="rpc.request" or req["service"]!="executor" or req["mission_sha256"]!=digest(m):
+        return response(req,"denied",{})
+    op,a=req["operation"],req["arguments"]
+    try:
+        if not ((op=="catalog" and a=={}) or (op in ("execute","lookup") and set(a)=={"command"})):
+            raise PermissionError("operação não permitida")
+        x=Executor(config["db"],config["root"],m)
+        try:
+            if op=="catalog": return response(req,"ok",{"catalog":x.catalog()})
+            outcome=x.execute(a["command"]) if op=="execute" else x.lookup(a["command"])
+            entry=None if outcome is None else {"receipt":outcome[0],"evidence":outcome[1]}
+            return response(req,"ok",{"entry":entry})
+        finally: x.close()
+    except PermissionError: return response(req,"denied",{})
+    except (ValueError,TypeError,KeyError): return response(req,"invalid",{})
+    except Exception: return response(req,"unavailable",{})
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument("--config",required=True);a=p.parse_args()
+    config=json.loads(Path(a.config).read_text(encoding="utf-8"))
+    if type(config) is not dict or set(config)!={"mission","db","root"}: return 2
+    try:
+        req=load(sys.stdin.buffer.read(MAX_WIRE+1))
+        if req["kind"]!="rpc.request": return 2
+        res=handle(req,config)
+        sys.stdout.buffer.write(canonical(res).encode("utf-8"))
+    except Exception: return 2
+    return 0
+
+if __name__=="__main__":raise SystemExit(main())

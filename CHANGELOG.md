@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.1.0-d4.candidate.1 — 28/12/2026
+
+- Worker local independente recebe apenas catálogo, execução e consulta de recibo via envelope; autorização vem da configuração local e vínculo persistido, não da mensagem recebida.
+- 28 novos testes e 79 regressões funcionais aprovados: 107/107.
+- Envelope D4 versionado, schemas D0 intactos. Candidato sem homologação externa.
+
 ## 0.1.0-d3.candidate.1 — 28/12/2026
 
 - Contagem literal de ocorrências em UTF-8, evidência sem texto bruto, sonda de plataforma e verificação independente de nomes/candidatos derivados da listagem real.

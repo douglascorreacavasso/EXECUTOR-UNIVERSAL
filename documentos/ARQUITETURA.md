@@ -1,6 +1,6 @@
 # Executor Universal — arquitetura de software multiplataforma
 
-**Design v0.1.0-draft.1 | 28/12/2026 | Estado: design original (D0); implementações parciais D1/D2/D3 abaixo.**
+**Design v0.1.0-draft.1 | 28/12/2026 | Estado: design original (D0); implementações parciais D1/D2/D3/D4 abaixo.**
 
 ## 1. Propósito e responsabilidade
 
@@ -260,3 +260,29 @@ flowchart TD
 ```
 
 [Perfil D3](../contratos/PERFIL-D3.md) · [Verificação D3](VERIFICACAO-D3.md) · [Portfólio](PORTFOLIO-D3.md).
+
+## Implementação parcial D4
+
+Worker local independente recebe apenas catálogo, execução e consulta de recibo via envelope; autorização vem da configuração local e vínculo persistido, não da mensagem recebida.
+
+Operações POSIX read-only D3 preservadas; sem adaptador Windows homologado, sem servidor remoto, sem shell arbitrário, sem instalações ou escrita nos alvos.
+
+```mermaid
+flowchart TD
+ M[Missão autorizada] --> I[ÍMPETO: DAG e journal]
+ I --> R[Rank de experiência opcional]
+ R -.-> P[Porta de proposta tipada]
+ P -.-> R
+ R --> X[Processo EXEGESE: JSON]
+ X --> C[Comando correlacionado]
+ C --> E[Processo Executor: política local]
+ E --> L[Leitura e recibo independente]
+ L --> I
+ I --> V{Observação comprovada?}
+ V -->|Sim| F[Feedback revalidado em SQLite separado]
+ V -->|Não| A[Incerteza ou busca de alternativa]
+ F --> R
+ A --> I
+```
+
+[Perfil](../contratos/PERFIL-D4.md) · [Evidências](VERIFICACAO-D4.md).

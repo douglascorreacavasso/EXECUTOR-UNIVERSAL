@@ -1,6 +1,6 @@
 # Executor Universal — roadmap e plano de homologação
 
-Estado: roadmap histórico D0; checkpoints D1, D2 e D3 ao final (candidatos testados localmente).
+Estado: roadmap histórico D0; checkpoints D1, D2, D3 e D4 ao final (candidatos testados localmente).
 
 | Rodada | Entrega candidata | Gate |
 |---|---|---|
@@ -53,3 +53,7 @@ Adaptador POSIX com detecção de APIs requeridas; Linux testado, Windows/macOS/
 ## Checkpoint D3 — candidato local
 
 Linux POSIX testado; sonda de Windows simulada recusa adaptador. Windows real requer implementação e ensaio de isolamento, ainda não há agente Windows. [Evidências](VERIFICACAO-D3.md). Próximo corte: envelopes de proposta e de feedback por receptor, ampliação de metas verificáveis e integração real em laboratório com CAIN/BIM, homologação Windows em ambiente apropriado.
+
+## Checkpoint D4 — candidato local
+
+Operações POSIX read-only D3 preservadas; sem adaptador Windows homologado, sem servidor remoto, sem shell arbitrário, sem instalações ou escrita nos alvos. [Evidências](VERIFICACAO-D4.md). Próximo corte: conector real do portfólio com autorização/configuração explícita, ampliar classes de missões e exploração, testar classificação de erros de interpretação e aprendizagem independente. Preparar adaptador Windows em ambiente apropriado e homologar antes de declarar suporte.
