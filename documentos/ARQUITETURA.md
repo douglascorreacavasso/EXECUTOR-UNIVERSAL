@@ -1,0 +1,181 @@
+# Executor Universal — arquitetura de software multiplataforma
+
+**Design v0.1.0-draft.1 | 28/12/2026 | Estado: proposto.**
+
+## 1. Propósito e responsabilidade
+
+Realizar ações concretas solicitadas mediante contrato tipado e autorizado, em ambientes com capacidades instaladas/adaptadores comprovados. Adaptar a implementação ao sistema operacional, sistema de arquivos, API e recursos realmente disponíveis sem mudar o significado do contrato. Não é o interpretador, o gestor de missão, o Gerente do BIM nem um modelo de linguagem com shell. O termo universal refere-se à expansão por adaptadores, não à garantia de executar qualquer tarefa, em qualquer plataforma ou com qualquer privilégio.
+
+### Requisitos funcionais
+
+| ID | Requisito |
+|---|---|
+| E-F01 | Descobrir ambiente local autorizado: plataforma, arquitetura, versão, dependências, APIs instaladas, recursos e permissões; declarar snapshot com freshness. |
+| E-F02 | Registrar manifestos e versões de capacidades com schema de entrada/saída, efeitos, restrições e verificadores independentes. |
+| E-F03 | Receber contrato validado, verificar schema, autorização real, limite de tempo/recursos, alvo, entradas e precondições; negar desconhecidos. |
+| E-F04 | Mapear capability a adaptador nativo de plataforma, sem mudar a intenção; fixar versão e registrar binding. |
+| E-F05 | Executar somente operação declarada e autorizada, em worker isolado, com menor privilégio, limite e registro. |
+| E-F06 | Verificar pós-condição e evidência real por verificador separado, produzir recibo correlacionado com contrato, estado e artefatos. |
+| E-F07 | Chaves idempotentes, leasing e reconciliação de ações com efeito; queda após efeito não dispara nova ação automaticamente. |
+| E-F08 | Cancelar/pausar em fronteira segura, respeitar budget e Gerente; resíduo e compensação explícitos, quando suportados. |
+| E-F09 | Detectar falta de capacidade, versão, permissão ou sistema incompatível; solicitar interpretação/novo adaptador autorizado, sem bypass. |
+| E-F10 | Aprender seleção de adaptadores/receitas validando em sandbox, grafo e modelos próprios; não aprender a ampliar autorização. |
+| E-F11 | Proteger consumidores de saídas maliciosas, segredos, paths ambíguos, symlinks e argumentos não catalogados. |
+| E-F12 | Suportar operação manual/CLI/API local e Studio para inspeção, logs, testes de adaptadores, status de capacidade e rollback. |
+
+## 2. Arquitetura de software
+
+```mermaid
+flowchart TB
+    X["EXEGESE / Gerente / operação manual autorizada"] --> API["Gateway local: autenticação, schema, idempotência"]
+    API --> Policy["Policy gate: alvo, escopo, autorização e efeitos"]
+    Detect["Environment probe: plataforma e capabilities"] --> Cat[("Registro de adaptadores versionados")]
+    Cat --> Bind["Binding: capacidade → adaptador compatível"]
+    Policy --> Bind
+    Bind --> Q["Fila e broker: lease, recursos, timeout"]
+    Q --> Worker["Worker sandbox / processo isolado"]
+    Worker --> OS["Adaptadores SO / APIs / ferramentas / Docker"]
+    OS --> Proof["Verificador independente"]
+    Proof --> Receipt["Recibo: resultado, prova, hash, estado"]
+    Receipt --> API
+    Receipt --> Journal[("Journal e checkpoint")]
+    Journal --> Recovery["Reconciliador: efeitos incertos"]
+    Recovery --> Q
+    Receipt --> Memory[("Experiência isolada por receptor")]
+    Memory -. seleção validada .-> Bind
+```
+
+| Componente | Papel | Fronteira |
+|---|---|---|
+| gateway | valida envelope, autenticação, schema, dedup, versão | não interpreta NL |
+| authorization_gate | verifica escopo, policy, vigência, alvo, effect class | referência de autorização não é credencial; resolve em autoridade local |
+| environment_probe | detecta SO, arquitetura, dependências/capacidade frescas | não inventa compatibilidade, sem scanner em rede não autorizada |
+| registry | lista manifestos, assinatura/proveniência, schema, verificador, versão | novos adaptadores só após revisão/ensaio |
+| binder | escolhe adaptador compatível e versionado | não muda semântica nem privilegia |
+| worker | processo isolado, sandbox, timeout, limitação de saída e recursos | sem execução de texto livre |
+| verifier | mede saída/pre/pós e evidencia efeito; checa hash/contrato | exit code sozinho insuficiente |
+| journal | transações, idempotência, leases, status, logs sanitizados | não guardar senha/token |
+| recovery | reconcilia após interrupção, retry de leitura seguro, compensação autorizada | sem repetir efeito desconhecido |
+| learning | estima melhor rota e registra experiências validadas | não promove código/credenciais nem altera gate |
+
+## 3. Fluxograma de execução
+
+```mermaid
+flowchart TD
+    A["Receber comando tipado"] --> B["Validar schema e contrato"]
+    B --> C{"Autorização e escopo válidos?"}
+    C -- Não --> N["Recibo blocked/refused: sem efeito"]
+    C -- Sim --> D["Consultar ambiente e registro"]
+    D --> E{"Capacidade compatível e fresca?"}
+    E -- Não --> N
+    E -- Sim --> F["Verificar precondições e idempotência"]
+    F --> G{"Já executado / estado incerto?"}
+    G -- Já confirmado --> H["Reapresentar recibo verificado"]
+    G -- Incerto --> R["Reconciliar sem retry cego"]
+    R --> I{"Efeito conhecido?"}
+    I -- Não --> U["Recibo uncertain; aguardar revalidação"]
+    I -- Sim --> J["Resolver resultado / retry autorizado"]
+    G -- Novo --> K["Reservar recurso e lease"]
+    J --> K
+    K --> L["Executar operação tipada isolada"]
+    L --> M["Verificar pós-condições independentemente"]
+    M --> O{"Prova válida?"}
+    O -- Sim --> P["Recibo succeeded + checkpoint"]
+    O -- Não --> Q["Recibo failed/uncertain; preserva evidência"]
+    P --> S["Retornar ao solicitante"]
+    Q --> S
+    N --> S
+    H --> S
+    U --> S
+```
+
+Não automatizar compensação destrutiva: requer política e autorização específica, com verificação da versão/estado atual.
+
+## 4. Adaptadores e capacidades
+
+Adaptador é plugin assinado/versionado que implementa uma interface fixa (proposta):
+
+- `probe(context) -> CapabilitySnapshot`: executa somente verificações de diagnóstico declaradas; sem varredura contínua.
+- `validate(command, context) -> ValidationResult`: parâmetros, escopo, caminho relativo, orçamento, efeitos.
+- `execute(command, lease, context) -> OperationResult`: operação restrita, evidência mínima, timeout, revogação.
+- `verify(command, operation_result, context) -> VerificationResult`: verificação separada (quando possível, outra implementação).
+- `reconcile(command, journal, context) -> ReconciliationResult`: resolve se efeito ocorreu; sem efeitos por padrão.
+- `compensate(plan, authorization, context)`: opcional e separadamente autorizado.
+
+Manifesto: capability_id, contract_version, adapter_id/version, os/arch, dependency_requirements, input_schema, output_schema, effect_class, limits, allowed_roots/resource_types, sandbox_profile, verification_id, reconcile_support, compensation_support, provenance, test_receipts. Catálogo fechado e revisado; não aceitar plugins baixados de fonte desconhecida ou código autogerado sem validação.
+
+### Matriz alvo (todos estados abaixo são planejados)
+
+| Ambiente | Primeira capacidade | Estratégia | Validação |
+|---|---|---|---|
+| Windows | arquivos, atributos, processos do próprio serviço | Python stdlib/APIs do SO | Windows CI + máquina autorizada |
+| Linux | arquivos, processos próprios, diagnóstico local | Python stdlib/POSIX | Linux CI + VM sandbox |
+| macOS | arquivos, diagnóstico permitido | APIs nativas/stdlib | CI/macOS real, permissões |
+| Docker | consulta a containers autorizados | API restrita por perfil | instância descartável, não socket global |
+| Navegador | ação específica permitida | browser/API autorizado | fixtures e página de teste |
+| APIs | endpoints permitidos por contrato | cliente tipado, rede allowlist | mock rotulado + integração real |
+| Android | ações por app/SDK autorizado | adaptador com permissão explícita | emulador e dispositivo permitido |
+| Servidor | job definido em alvo autorizado | gateway/runner restrito | VM de teste com escopo |
+| Hardware | comando de dispositivo específico | adaptador/protocolo, interlocks | simulador, bancada física supervisionada |
+
+Ordem: Windows/Linux read-only; escrita apenas dentro de sandbox; Mac após teste; demais plataformas independentes e marcadas indisponíveis até prova. Sem escalar privilégios nem contornar política do SO, sem execução remota arbitrária ou controle de máquinas não autorizadas.
+
+### Catálogo R1 de referência (não implementado)
+
+- `environment.describe`: relatório de plataforma, sem dados privados.
+- `files.list`, `files.stat`, `files.hash`: leitura em raiz autorizada e sem path traversal.
+- `files.read_text`: texto limitado dentro da raiz explicitamente permitida.
+- `workspace.create_file`, `workspace.copy`: R2; sandbox próprio, sem substituir arquivos reais sem autorização.
+- `tests.run_known`: R2; execução de receita de teste registrada, processo limitado, argumentos fechados.
+- `program.invoke_capability`: pós-R2; pode chamar motor específico pelo contrato MOTRIZ/New API. Não é shell genérico.
+- `repo.inspect_version`: somente leitura por provedor autorizado; ações de publicação separadas e gated.
+
+Ações de segurança, contas, credenciais, comunicações externas, produção, publicação, destruição, pagamentos e instalação não fazem parte do MVP. Expansão deve ter consentimento apropriado, verificação independente, sandbox/rollback, limites e política local; o interpretador ou CAIN não podem transformar isso em autorização implícita.
+
+## 5. Estados, idempotência e prova
+
+accepted → validated → bound → leased → running → verifying → succeeded / failed / blocked / cancelled / uncertain. Envelopes com identidade por receptor, projeto, missão, tarefa e idempotency_key. Hash do comando e versão de capability persistidos; chave repetida com conteúdo divergente é rejeitada. Lease com fencing impede dois workers ativos; se efeito pode ter ocorrido, journal registra tentativa e reconcilia antes de repetir. Estado terminal de uma ação não equivale a conclusão da missão. Um recibo verifica saída e efeito declarado, não afirma que software inteiro funciona. Timeout não prova inexistência de efeito.
+
+Segurança de arquivos: resolve caminhos por raiz de escopo, sem traversal, sem seguir symlink/junction fora da raiz; checagem pré e durante abertura onde possível; limite de bytes, entradas, tempo, CPU/memória; não ler segredos/config privada. Evitar comandos concatenados, shell arbitrário, argumentos não catalogados, scripts gerados a quente. Não usar conteúdo de resultado como ordens.
+
+## 6. Dados, aprendizado e governança
+
+SQLite separado do EXEGESE e ÍMPETO, WAL e transações. Artefatos locais e evidências privadas separados. Tabelas:
+
+| Entidade | Campos principais |
+|---|---|
+| capability_catalog | capability_id, version, manifest_hash, input/output schema, verifier, predicate, state |
+| environments | environment_id, os, arch, probe_hash, observed_at, expires_at |
+| adapters | adapter_id, version, source_hash, supported_capabilities, approval_ref |
+| executions | command_id, scope_ref, command_hash, adapter_version, state, timeout, created, ended |
+| leases | command_id, owner, fencing, expires_at |
+| idempotency | scope_ref, key, command_hash, execution_id, receipt_hash |
+| events | event_id, execution_id, prev_hash, kind, payload_hash, time |
+| evidence | evidence_id, execution_id, artifact_ref, hash, verifier_id, verified |
+| receipts | receipt_id, command_id, result_hash, status, verified, created |
+| experiences | episode_id, project_id, adapter_id, action_signature, environment_type, cost, outcome, proof_ref |
+| learning_registry | model/policy_version, data_manifest, evaluation_receipt, promotion_state |
+
+O núcleo aprende custo/compatibilidade e seleção de rotas com experiência verificada, não novas permissões. Primeiro política determinística e métricas; depois ranking/ML de adaptadores e recuperação por ambiente; treino neural próprio somente após holdout, comparação com baseline/controle não treinado e gate de segurança. CAIN pode sugerir receitas no MOTRIZ; materializa candidato em laboratório, não executa código arbitrário em produção. Isolamento por programa/projeto/receptor, sem fusão de bancos ou pesos. Resultados falhos não contam como experiências de sucesso.
+
+## 7. Interfaces
+
+API local autenticada /v1: GET /capabilities, /environments/current; POST /commands (command.schema.json); GET /commands/{id}; POST /commands/{id}/cancel; POST /commands/{id}/reconcile; GET /receipts/{id}; GET /health. Retornos tipados result.schema.json. Serviço em loopback, autenticação por token efêmero escopado e referencia segura de credenciais. CLI `executor capabilities`, `executor validate --command ...`, `executor execute --command ...` somente com escopo explícito. Sem endpoint de shell.
+
+Studio: ambientes (capacidade por plataforma), catálogo (schemas, versões, provas), fila de execução (leasing e pause), laboratório de adaptadores (sandbox), recibos e auditoria (efitos/evidência), experiência por receptor, recursos, configuração e revisão. Design vidro escuro verde/teal, indicadores por estado real, tela de teste não confunde simulação com execução. Sem ativação escondida.
+
+## 8. Organização e instalação prevista
+
+```text
+README.md / index.html / CHANGELOG.md / VERSION
+documentos/
+contratos/
+programa/executor/{gateway,policy,catalog,binder,worker,verify,journal,recovery}
+programa/adapters/{windows,linux,macos,api,docker,browser}
+programa/studio/
+testes/{unit,contract,platform,recovery,negative,e2e}
+evidencias/
+instaladores/
+```
+
+Python 3.11+ e SQLite para núcleo. UI local por WebView opcional; plataforma e dependências selecionadas por ensaio. Separar dados/credenciais do pacote, instalador único por plataforma suportada, backup e rollback; fonte, documentação, CI, screenshots reais e instaladores apenas após validação. Referências: [BIM agente](https://github.com/douglascorreacavasso/BIM---o-Jarvis/blob/main/PROGRAMA/bat/bim_agente.py) tem funções exploratórias e execução de tarefas isoladas; reaproveitar seletivamente após validar compatibilidade. [MOTRIZ](https://github.com/douglascorreacavasso/MOTRIZ-Fabrica-de-Motores) define contratos de motores e banco de provas. Nenhuma integração ou adaptação executada nesta fase.

@@ -1,0 +1,43 @@
+# Executor Universal — roadmap e plano de homologação
+
+Estado: proposta; não há execução operacional comprovada.
+
+| Rodada | Entrega candidata | Gate |
+|---|---|---|
+| D0 | Arquitetura, schemas, fixtures e matriz de capacidades | integração documental coerente |
+| R1 | Núcleo, policy gate, registry e adaptadores read-only Windows/Linux | contratos, recibos reais, negativos de escopo |
+| R2 | Sandbox reversível, idempotência, timeout, journal, reconciliação | falha em qualquer fronteira sem duplicar efeito |
+| R3 | EXEGESE e ÍMPETO por API local; Gerente e MOTRIZ (contratos) | missão sandbox com recibo e replay |
+| R4 | macOS, APIs e ferramentas especializadas por adaptador | prova real independente por plataforma; sem declarar outras |
+| R5 | Aprendizado de seleção de capability/adapter e CAIN consultivo | holdout, controle, validação e rollback |
+| R6 | Studio, instalador único, update e documentação de operação | CI, prova física por plataforma, reversão |
+| R7+ | Docker, navegador, Android, servidores e hardware por lotes | contrato, isolamento e ensaios específicos; não promover sem acesso |
+
+## Testes mínimos
+
+| ID | Caso | Resultado exigido |
+|---|---|---|
+| E-T01 | Mesmo contrato de listagem em Windows/Linux reais | equivalência semântica de recibos, diferenças de plataforma explicitadas |
+| E-T02 | Adaptador incompatível ou capability ausente | blocked, sem efeito |
+| E-T03 | Path traversal, symlink/junction para fora da raiz | rejeição, zero leitura externa |
+| E-T04 | Argumentos extras, schema inválido, tipo incorreto | rejeição antes de executar |
+| E-T05 | Autorização expirada, escopo divergente, efeito não permitido | bloqueio antes do efeito |
+| E-T06 | Repetição idempotente / chave com comando diferente | mesmo recibo / rejeição |
+| E-T07 | Duas leases concorrentes | um worker ativo, fencing respeitado |
+| E-T08 | Queda antes/entre/depois de efeito/receipt | reconciliation; sem retry indevido |
+| E-T09 | Timeout, cancelamento, CPU/RAM excedida | estado coerente e limpeza de recursos; efeito incerto registrado |
+| E-T10 | Ferramenta sai 0 com pós-condição falsa | failed/uncertain, não succeeded |
+| E-T11 | Recibo adulterado ou outro escopo | rejeitado e não treinável |
+| E-T12 | Texto de entrada tenta executar shell/controlar política | dado, nenhuma ação nova |
+| E-T13 | Mudança de plataforma, versão e dependência desconectada | adaptador correto ou blocked |
+| E-T14 | Backup e compensação autorizada em sandbox | restaurar hash anterior, preservar logs |
+| E-T15 | Regressão instalada, update e rollback | dados privados preservados e binário verificado quando houver |
+| E-T16 | Integração real com EXEGESE e ÍMPETO | ação específica e receipt; nenhuma nova tarefa inventada pelo Executor |
+
+## Validação e métricas
+
+Primeiro conjunto: 30 fixtures por plataforma homologável, 10 cabíveis read-only, 10 negativos, 10 falhas/recovery, com verificação independente. Não contar testes simulados como efeito físico. Medir taxa de sucesso verificado, falso sucesso, rejeição correta, latência p50/p95, uso de recursos, integridade, duplicação, reversibilidade, cobertura de catálogo. Gate obrigatório: todos os negativos de segurança, zero efeito fora do escopo/duplicação e zero falso sucesso. Comparar adapter vA/vB na mesma capacidade e entrada. Registrar erros reais, bloqueios e condições ambientais, PTSA.
+
+## Entrega e controle
+
+Sem executor ilimitado. Cada expansão é uma candidata com schema, provas, autorização, dependências e revisão, não instalação automática. Installer/CI/documentação e testes de atualização com backup. Releases por plataforma com estado explícito; não declarar que funciona no macOS, Android ou hardware se só houve fixture ou Linux CI. Preservar dados e rollback. Autonomia de missão pertence ao ÍMPETO, interpretação ao EXEGESE.
