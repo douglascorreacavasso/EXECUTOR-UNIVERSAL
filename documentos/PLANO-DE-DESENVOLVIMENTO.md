@@ -1,6 +1,6 @@
 # Executor Universal — roadmap e plano de homologação
 
-Estado: proposta; não há execução operacional comprovada.
+Estado: roadmap histórico D0; checkpoints D1 e D2 ao final (candidatos testados localmente).
 
 | Rodada | Entrega candidata | Gate |
 |---|---|---|
@@ -45,3 +45,7 @@ Sem executor ilimitado. Cada expansão é uma candidata com schema, provas, auto
 ## Checkpoint D1 — candidato local
 
 Adaptador de leitura POSIX validado em Linux; Windows/macOS, outros tipos de sistemas, IPC autenticado, cancelamento robusto, efeitos de escrita e descoberta de adaptador pendentes. Evidência: [VERIFICACAO-D1.md](VERIFICACAO-D1.md). Próxima rodada: DAG/lease/reconciliação, gramática tipada mais ampla e adaptador Windows em laboratório autorizado, sem afirmar suporte antes da prova.
+
+## Checkpoint D2 — candidato local
+
+Adaptador POSIX com detecção de APIs requeridas; Linux testado, Windows/macOS/Android e demais adaptadores não implementados/testados. Futuro: adaptador Windows validado em laboratório e catálogo de descoberta autenticado. [Evidência D2](VERIFICACAO-D2.md). Próximo corte: ampliar descoberta de tarefas e capacidades, ensaios com alternativas autorizadas e interfaces independentes para BIM e CAIN. Preparar e validar adaptador Windows em ambiente físico apropriado antes de afirmar suporte.

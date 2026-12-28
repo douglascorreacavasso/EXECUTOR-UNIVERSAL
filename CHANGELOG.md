@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.1.0-d2.candidate.1 — 28/12/2026
+
+- Terceira capacidade files.stat, catálogo filtrado pela política, confirmação dos predecessores com recibos locais, consulta de recibos sem executar e bloqueio da troca da chave de uma tarefa já registrada.
+- 28 novos testes e 24 regressões D1 aprovados, 52/52; regressão contratual D0 preservada.
+- Perfil D2 e evidências; candidato sem homologação externa.
+
 ## 0.1.0-d1.candidate.1 — 28/12/2026
 
 - Adaptador POSIX tem allowlist independente, raiz por descritor, leitura limitada, duplicação controlada por recibo persistente, verificação por duas observações e recusa de links.

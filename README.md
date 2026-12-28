@@ -1,14 +1,16 @@
 # EXECUTOR UNIVERSAL — Motor de Execução Adaptativa
 
-**Versão candidata:** 0.1.0-d1.candidate.1 · 28/12/2026  
+**Versão candidata:** 0.1.0-d2.candidate.1 · 28/12/2026  
 **Direção:** Douglas Corrêa Cavasso  
-**Estado:** primeiro piloto funcional local em candidato, somente leitura, não homologado.
+**Estado:** segundo piloto funcional local em candidato, somente leitura, não homologado.
 
 Executor Universal recebe uma ação tipada, verifica a autorização e a capacidade disponível, seleciona o adaptador compatível, realiza a ação de forma controlada e devolve recibo verificável. Universal significa núcleo extensível e adaptável, não permissão ilimitada ou suporte imediato a todos os sistemas.
 
 - [Arquitetura e requisitos](documentos/ARQUITETURA.md)
 - [Roadmap e testes](documentos/PLANO-DE-DESENVOLVIMENTO.md)
 - [Integração entre os três programas](documentos/INTEGRACAO-TRIADE.md)
+- [Perfil de execução D2](contratos/PERFIL-D2.md)
+- [Evidência de testes D2](documentos/VERIFICACAO-D2.md)
 - [Perfil de execução D1](contratos/PERFIL-D1.md)
 - [Evidência de testes D1](documentos/VERIFICACAO-D1.md)
 - [Verificação D0](documentos/VERIFICACAO-D0.md)
@@ -22,3 +24,9 @@ Projetos complementares: [ÍMPETO](https://github.com/douglascorreacavasso/-MPET
 Adaptador POSIX tem allowlist independente, raiz por descritor, leitura limitada, duplicação controlada por recibo persistente, verificação por duas observações e recusa de links. Veja [núcleo](programa/executor_universal/core.py) e [instruções de reprodução](documentos/VERIFICACAO-D1.md).
 
 Adaptador de leitura POSIX validado em Linux; Windows/macOS, outros tipos de sistemas, IPC autenticado, cancelamento robusto, efeitos de escrita e descoberta de adaptador pendentes.
+
+## Piloto D2
+
+Terceira capacidade files.stat, catálogo filtrado pela política, confirmação dos predecessores com recibos locais, consulta de recibos sem executar e bloqueio da troca da chave de uma tarefa já registrada.
+
+Adaptador POSIX com detecção de APIs requeridas; Linux testado, Windows/macOS/Android e demais adaptadores não implementados/testados. Futuro: adaptador Windows validado em laboratório e catálogo de descoberta autenticado.

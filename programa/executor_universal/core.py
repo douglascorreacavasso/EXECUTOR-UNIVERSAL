@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 from .protocolo import canonical, digest, utc, validate
 
-CAPS = {"files.list", "files.sha256"}
+CAPS = {"files.list", "files.sha256", "files.stat"}
 MAX_FILE = 1024 * 1024
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}\Z")
 
@@ -17,7 +17,8 @@ class Executor:
     def __init__(self, db_path, root, authorized_mission):
         # A configuração local confiável é independente da mensagem EXEGESE.
         validate("mission", authorized_mission)
-        if os.name != "posix" or not hasattr(os, "O_NOFOLLOW"):
+        if (os.name != "posix" or not hasattr(os, "O_NOFOLLOW") or not hasattr(os, "O_DIRECTORY")
+            or os.open not in os.supports_dir_fd or os.scandir not in os.supports_fd):
             raise RuntimeError("adaptador não homologado nesta plataforma")
         self.policy = json.loads(canonical(authorized_mission))
         self.root = Path(root).resolve(strict=True)
@@ -60,7 +61,40 @@ class Executor:
             cmd["preconditions"] != [{"predicate_id": "scope.root.authorized", "arguments": {}}] or
             cmd["postconditions"] != [{"predicate_id": verifier, "arguments": i.copy()}]):
             raise PermissionError("declaração de verificação incompatível")
-        # Dependências são avaliadas pelo orquestrador confiável D1.
+        if cmd["task_id"] in cmd["depends_on"]:
+            raise PermissionError("dependência própria")
+        # O Executor exige recibos locais dos predecessores; ÍMPETO verifica critérios.
+
+    def catalog(self):
+        if "read_only" not in self.policy["allowed_effects"]:
+            return {}
+        return {c: {"version": "1.0.0", "effect": "read_only"} for c in sorted(CAPS)
+                if c in self.policy["allowed_capabilities"]}
+
+    def _rows(self):
+        return [json.loads(row[0]) for row in self.db.execute("SELECT receipt FROM receipts")]
+
+    def _dependencies(self, cmd):
+        if not cmd["depends_on"]:
+            return
+        completed = {r["task_id"] for r in self._rows()
+                     if r["scope"] == cmd["scope"] and r["mission_id"] == cmd["mission_id"]
+                     and r["status"] == "succeeded" and not r["fixture"]}
+        if not set(cmd["depends_on"]).issubset(completed):
+            raise PermissionError("predecessor sem recibo local verificado")
+
+    def lookup(self, cmd):
+        """Reconciliação sem executar, com mesmo escopo e hash do comando."""
+        validate("command", cmd)
+        self._check(cmd)
+        key = digest([cmd["scope"], cmd["mission_id"], cmd["idempotency_key"]])
+        row = self.db.execute("SELECT request,receipt,evidence FROM receipts WHERE id=?", (key,)).fetchone()
+        if row is None:
+            return None
+        if row[0] != digest(cmd):
+            raise ValueError("colisão de idempotência")
+        self._dependencies(cmd)
+        return json.loads(row[1]), json.loads(row[2]) if row[2] else None
 
     def _observe(self, cmd, deadline):
         i = cmd["inputs"]
@@ -84,6 +118,9 @@ class Executor:
             before = os.fstat(fd)
             if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or before.st_size > MAX_FILE:
                 raise ValueError("arquivo não regular, hardlink ou tamanho excedido")
+            if cmd["capability"] == "files.stat":
+                check_time()
+                return {"path": i["path"], "bytes": before.st_size}
             h = hashlib.sha256()
             size = 0
             while True:
@@ -110,11 +147,14 @@ class Executor:
         # Serialização SQLite do adaptador D1; somente leitura de arquivos.
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
+            self._dependencies(cmd)
             row = self.db.execute("SELECT request,receipt,evidence FROM receipts WHERE id=?", (key,)).fetchone()
             if row:
                 if row[0] != request:
                     raise ValueError("colisão de idempotência")
                 return json.loads(row[1]), json.loads(row[2]) if row[2] else None
+            if any(r["task_id"] == cmd["task_id"] for r in self._rows()):
+                raise ValueError("tarefa já possui recibo sob outra chave")
             count = self.db.execute("SELECT count(*) FROM receipts").fetchone()[0]
             # Banco dedicado por missão/escopo na configuração piloto.
             if count >= self.policy["budget"]["max_tasks"]:
@@ -139,7 +179,7 @@ class Executor:
             receipt = {
                 **{k: cmd[k] for k in ("schema_version", "mission_id", "task_id", "command_id", "scope")},
                 "receipt_id": "receipt-" + key, "command_sha256": request,
-                "adapter_id": "posix-readonly-d1", "adapter_version": "1.0.0",
+                "adapter_id": "posix-readonly-d2", "adapter_version": "1.1.0",
                 "status": status, "effect_status": effects, "verification": verification,
                 "result_summary": summary, "started_at": started, "ended_at": utc(), "fixture": False,
             }
