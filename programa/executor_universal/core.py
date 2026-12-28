@@ -9,18 +9,39 @@ import time
 from pathlib import Path
 from .protocolo import canonical, digest, utc, validate
 
-CAPS = {"files.list", "files.sha256", "files.stat"}
+CAPS = {"files.list", "files.sha256", "files.stat", "files.text_count"}
 MAX_FILE = 1024 * 1024
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}\Z")
+
+def platform_profile():
+    """Detecta pré-requisitos, não simula Windows nem atesta homologação."""
+    supported = (os.name == "posix" and hasattr(os,"O_NOFOLLOW") and hasattr(os,"O_DIRECTORY")
+                 and os.open in os.supports_dir_fd and os.scandir in os.supports_fd)
+    return {"platform": os.name, "adapter": "posix-readonly" if supported else None,
+            "available": supported, "capabilities": sorted(CAPS) if supported else []}
+
+def valid_needle(needle):
+    return isinstance(needle,str) and 1 <= len(needle) <= 80 and needle.isprintable() and '"' not in needle and bool(needle.strip())
 
 class Executor:
     def __init__(self, db_path, root, authorized_mission):
         # A configuração local confiável é independente da mensagem EXEGESE.
         validate("mission", authorized_mission)
-        if (os.name != "posix" or not hasattr(os, "O_NOFOLLOW") or not hasattr(os, "O_DIRECTORY")
-            or os.open not in os.supports_dir_fd or os.scandir not in os.supports_fd):
+        if not platform_profile()["available"]:
             raise RuntimeError("adaptador não homologado nesta plataforma")
         self.policy = json.loads(canonical(authorized_mission))
+        search = [c for c in self.policy["criteria"] if c["predicate_id"]=="files.locate_sha256"]
+        self.search = None
+        if search:
+            a=search[0]["arguments"]
+            if (len(self.policy["criteria"])!=1 or set(a)!={"sha256","max_candidates"}
+                or not isinstance(a["sha256"],str) or not re.fullmatch("[a-f0-9]{64}",a["sha256"])
+                or type(a["max_candidates"]) is not int or not 1<=a["max_candidates"]<=49
+                or a["max_candidates"]+1>self.policy["budget"]["max_tasks"]
+                or not {"files.list","files.sha256"}<=set(self.policy["allowed_capabilities"])
+                or "read_only" not in self.policy["allowed_effects"]):
+                raise PermissionError("política de busca inválida")
+            self.search=a
         self.root = Path(root).resolve(strict=True)
         self.rootfd = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         self.db = sqlite3.connect(db_path)
@@ -52,6 +73,8 @@ class Executor:
         i = cmd["inputs"]
         if c == "files.list":
             valid = set(i) == {"path", "max_entries"} and i["path"] == "." and type(i["max_entries"]) is int and 1 <= i["max_entries"] <= 50
+        elif c == "files.text_count":
+            valid = set(i) == {"path","needle"} and isinstance(i["path"],str) and NAME.fullmatch(i["path"]) and valid_needle(i["needle"])
         else:
             valid = set(i) == {"path"} and isinstance(i["path"], str) and NAME.fullmatch(i["path"])
         if not valid:
@@ -63,6 +86,17 @@ class Executor:
             raise PermissionError("declaração de verificação incompatível")
         if cmd["task_id"] in cmd["depends_on"]:
             raise PermissionError("dependência própria")
+        if self.search is not None:
+            if c=="files.list":
+                if cmd["task_id"]!="task-001" or cmd["depends_on"] or i!={"path":".","max_entries":50}:
+                    raise PermissionError("listagem fora do plano de busca")
+            elif c=="files.sha256":
+                tid=cmd["task_id"]
+                if (not re.fullmatch(r"task-[0-9]{3}",tid) or not 2<=int(tid[5:])<=self.search["max_candidates"]+1
+                    or cmd["depends_on"]!=["task-001"]):
+                    raise PermissionError("candidato fora do plano de busca")
+            else:
+                raise PermissionError("capacidade fora da busca")
         # O Executor exige recibos locais dos predecessores; ÍMPETO verifica critérios.
 
     def catalog(self):
@@ -82,6 +116,17 @@ class Executor:
                      and r["status"] == "succeeded" and not r["fixture"]}
         if not set(cmd["depends_on"]).issubset(completed):
             raise PermissionError("predecessor sem recibo local verificado")
+        if self.search is not None and cmd["capability"]=="files.sha256":
+            found=False
+            for receipt, evidence in self.db.execute("SELECT receipt,evidence FROM receipts"):
+                r=json.loads(receipt)
+                if (r["task_id"]=="task-001" and r["status"]=="succeeded" and not r["fixture"]
+                    and r["scope"]==cmd["scope"] and r["mission_id"]==cmd["mission_id"] and evidence):
+                    e=json.loads(evidence)
+                    found = (r["verification"].get("evidence_sha256")==digest(e)
+                             and cmd["inputs"]["path"] in e.get("entries",[]))
+            if not found:
+                raise PermissionError("nome não consta da listagem comprovada")
 
     def lookup(self, cmd):
         """Reconciliação sem executar, com mesmo escopo e hash do comando."""
@@ -122,6 +167,7 @@ class Executor:
                 check_time()
                 return {"path": i["path"], "bytes": before.st_size}
             h = hashlib.sha256()
+            buffer = bytearray() if cmd["capability"] == "files.text_count" else None
             size = 0
             while True:
                 check_time()
@@ -132,9 +178,17 @@ class Executor:
                 if size > MAX_FILE:
                     raise ValueError("limite de bytes excedido")
                 h.update(block)
+                if buffer is not None: buffer.extend(block)
             after = os.fstat(fd)
             if (before.st_size, before.st_mtime_ns, before.st_ctime_ns, before.st_ino) != (after.st_size, after.st_mtime_ns, after.st_ctime_ns, after.st_ino) or size != after.st_size:
                 raise ValueError("arquivo mudou durante leitura")
+            if buffer is not None:
+                text = buffer.decode("utf-8", errors="strict")
+                if "\x00" in text:
+                    raise ValueError("arquivo não textual")
+                check_time()
+                return {"path":i["path"], "matches":text.count(i["needle"]), "bytes":size,
+                        "sha256":h.hexdigest()}
             return {"path": i["path"], "sha256": h.hexdigest(), "bytes": size}
         finally:
             os.close(fd)
@@ -179,7 +233,7 @@ class Executor:
             receipt = {
                 **{k: cmd[k] for k in ("schema_version", "mission_id", "task_id", "command_id", "scope")},
                 "receipt_id": "receipt-" + key, "command_sha256": request,
-                "adapter_id": "posix-readonly-d2", "adapter_version": "1.1.0",
+                "adapter_id": "posix-readonly-d3", "adapter_version": "1.2.0",
                 "status": status, "effect_status": effects, "verification": verification,
                 "result_summary": summary, "started_at": started, "ended_at": utc(), "fixture": False,
             }

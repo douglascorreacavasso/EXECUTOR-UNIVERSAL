@@ -1,14 +1,17 @@
 # EXECUTOR UNIVERSAL — Motor de Execução Adaptativa
 
-**Versão candidata:** 0.1.0-d2.candidate.1 · 28/12/2026  
+**Versão candidata:** 0.1.0-d3.candidate.1 · 28/12/2026  
 **Direção:** Douglas Corrêa Cavasso  
-**Estado:** segundo piloto funcional local em candidato, somente leitura, não homologado.
+**Estado:** terceiro piloto funcional local em candidato, somente leitura, não homologado.
 
 Executor Universal recebe uma ação tipada, verifica a autorização e a capacidade disponível, seleciona o adaptador compatível, realiza a ação de forma controlada e devolve recibo verificável. Universal significa núcleo extensível e adaptável, não permissão ilimitada ou suporte imediato a todos os sistemas.
 
 - [Arquitetura e requisitos](documentos/ARQUITETURA.md)
 - [Roadmap e testes](documentos/PLANO-DE-DESENVOLVIMENTO.md)
 - [Integração entre os três programas](documentos/INTEGRACAO-TRIADE.md)
+- [Perfil de execução D3](contratos/PERFIL-D3.md)
+- [Evidência de testes D3](documentos/VERIFICACAO-D3.md)
+- [Levantamento de integração](documentos/PORTFOLIO-D3.md)
 - [Perfil de execução D2](contratos/PERFIL-D2.md)
 - [Evidência de testes D2](documentos/VERIFICACAO-D2.md)
 - [Perfil de execução D1](contratos/PERFIL-D1.md)
@@ -30,3 +33,9 @@ Adaptador de leitura POSIX validado em Linux; Windows/macOS, outros tipos de sis
 Terceira capacidade files.stat, catálogo filtrado pela política, confirmação dos predecessores com recibos locais, consulta de recibos sem executar e bloqueio da troca da chave de uma tarefa já registrada.
 
 Adaptador POSIX com detecção de APIs requeridas; Linux testado, Windows/macOS/Android e demais adaptadores não implementados/testados. Futuro: adaptador Windows validado em laboratório e catálogo de descoberta autenticado.
+
+## Piloto D3
+
+Contagem literal de ocorrências em UTF-8, evidência sem texto bruto, sonda de plataforma e verificação independente de nomes/candidatos derivados da listagem real.
+
+Linux POSIX testado; sonda de Windows simulada recusa adaptador. Windows real requer implementação e ensaio de isolamento, ainda não há agente Windows.

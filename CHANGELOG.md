@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.1.0-d3.candidate.1 — 28/12/2026
+
+- Contagem literal de ocorrências em UTF-8, evidência sem texto bruto, sonda de plataforma e verificação independente de nomes/candidatos derivados da listagem real.
+- 27 novos testes e 52 regressões D1/D2 aprovados: 79/79.
+- Contrato estrutural D0 preservado, perfil D3 e evidências. Candidato sem homologação externa.
+
 ## 0.1.0-d2.candidate.1 — 28/12/2026
 
 - Terceira capacidade files.stat, catálogo filtrado pela política, confirmação dos predecessores com recibos locais, consulta de recibos sem executar e bloqueio da troca da chave de uma tarefa já registrada.
