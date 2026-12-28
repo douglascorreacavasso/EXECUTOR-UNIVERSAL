@@ -116,3 +116,9 @@ Busca textual, experiência de metas, correção explícita de aliases e memóri
 Quinta capacidade read-only files.line_count: UTF-8 estrito, contagem LF, duas observações compatíveis e autorização independente da meta dinâmica de linhas.
 
 O ÍMPETO mantém o pool/cursor, o EXEGESE interpreta ou retorna prévia explícita, o Executor aplica política independente. CainProvider só ordena nomes do pool na primeira descoberta, quando não houver experiência anterior; opt-in, fallback D4, teste double HTTP local. Nenhuma alteração de missão ou execução por CAIN. Ver [perfil](../contratos/PERFIL-D6.md).
+
+## D7 — integração
+
+Sexta capacidade read-only files.word_count: separação por whitespace Unicode em UTF-8, comprovação por duas observações e recibos; plano de adaptação Windows ainda sem implementação homologada.
+
+Cada missão tem orçamento e configuração próprios. Prévia de DAG não executa; ÍMPETO exige aprovação e compara contra critérios. Replanejamento de onda preserva prefixo materializado; fornecedor CAIN é opcional e não concede autorização. O Executor verifica novamente a política. [Perfil D7](../contratos/PERFIL-D7.md).

@@ -1,0 +1,8 @@
+digraph G {
+graph [rankdir=TB,bgcolor="white",pad="0.13",nodesep="0.28",ranksep="0.32",fontname="DejaVu Sans"];
+node [shape=box,style="rounded,filled",fillcolor="#EAF2F5",color="#476675",fontname="DejaVu Sans",fontsize=12,margin="0.14,0.08"];
+edge [color="#476675",fontname="DejaVu Sans",fontsize=10,arrowsize=.7];
+
+  a[label="Receber comando"]; p[label="Política e catálogo\nválidos?",shape=diamond,fillcolor="#FFF0D1"]; n[label="Recusar sem efeito",fillcolor="#F4E4E4"]; q[label="Recibo existente?",shape=diamond,fillcolor="#FFF0D1"]; b[label="Observar UTF-8 duas vezes\ncontar segmentos whitespace"]; v[label="Evidência compatível?",shape=diamond,fillcolor="#FFF0D1"]; r[label="Recibo: palavras, bytes, SHA-256",fillcolor="#D9EFE0"]; f[label="Recibo de falha",fillcolor="#F4E4E4"]; t[label="Telemetria deduplicada"];
+  a->p;p->n[label="não"];p->q[label="sim"];q->b[label="não"];q->t[label="sim: histórico"];b->v;v->r[label="sim"];v->f[label="não"];r->t;f->t;
+}

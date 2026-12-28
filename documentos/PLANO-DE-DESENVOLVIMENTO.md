@@ -67,3 +67,9 @@ Ranking é recomendação, não substituição semântica nem alteração da pol
 35 testes próprios, 5 novos. UTF-8/crlf, vazio, binário, path traversal, symlink, dependência/pertinência do candidato, replay e limite da onda. Operações em arquivos temporários reais de Linux.
 
 Próximo: adaptador Windows isolado em laboratório autorizado, validação de recursos e ampliação criteriosa de capacidades e efeitos; sem declarar Windows antes dos ensaios. [Provas](VERIFICACAO-D6.md). [Arquitetura Word](ARQUITETURA-D6.docx).
+
+## Checkpoint D7
+
+41 testes próprios, 6 novos. Unicode, vazio, NUL, tamanho excessivo, symlink, traversal, escopo divergente, catálogo, idempotência, recusa simulada Windows. Arquivos temporários reais em Linux.
+
+D8: módulo Windows read-only em ambiente de teste autorizado e provas de rejeição de reparse points, identidade de raiz, concorrência e rollback; novas capacidades com verificadores próprios. [Evidências](VERIFICACAO-D7.md), [Word](ARQUITETURA-D7.docx).

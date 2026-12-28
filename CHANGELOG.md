@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.1.0-d7.candidate.1 — 28/12/2026
+
+- Sexta capacidade read-only files.word_count: separação por whitespace Unicode em UTF-8, comprovação por duas observações e recibos; plano de adaptação Windows ainda sem implementação homologada.
+- 21 novos testes + 140 regressões: 161/161.
+- Word D7 e fontes DOT versionados, D6 preservado.
+
 ## 0.1.0-d6.candidate.1 — 28/12/2026
 
 - Quinta capacidade read-only files.line_count: UTF-8 estrito, contagem LF, duas observações compatíveis e autorização independente da meta dinâmica de linhas.

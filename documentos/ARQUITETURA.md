@@ -333,3 +333,23 @@ flowchart TD
 
 
 [Documento Word com desenhos D6](ARQUITETURA-D6.docx); fontes [componentes](diagramas/D6-componentes.dot) e [fluxo](diagramas/D6-fluxo.dot). [Perfil](../contratos/PERFIL-D6.md).
+
+## D7 — mudanças de arquitetura
+
+Sexta capacidade read-only files.word_count: separação por whitespace Unicode em UTF-8, comprovação por duas observações e recibos; plano de adaptação Windows ainda sem implementação homologada.
+
+```mermaid
+flowchart TD
+ A[Comando tipado] --> B{Política e catálogo válidos?}
+ B -->|Não| N[Recusar]
+ B -->|Sim| C{Recibo histórico?}
+ C -->|Sim| R[Retornar e deduplicar]
+ C -->|Não| D[Observar UTF-8 duas vezes]
+ D --> E{Evidência compatível?}
+ E -->|Sim| F[Recibo com palavras bytes hash]
+ E -->|Não| G[Recibo de falha]
+ F --> T[Telemetria independente]
+ G --> T
+```
+
+[Word](ARQUITETURA-D7.docx), fontes [componentes](diagramas/D7-componentes.dot), [fluxograma](diagramas/D7-fluxo.dot) e [perfil](../contratos/PERFIL-D7.md).
