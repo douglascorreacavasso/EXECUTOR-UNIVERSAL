@@ -41,3 +41,7 @@ Primeiro conjunto: 30 fixtures por plataforma homologável, 10 cabíveis read-on
 ## Entrega e controle
 
 Sem executor ilimitado. Cada expansão é uma candidata com schema, provas, autorização, dependências e revisão, não instalação automática. Installer/CI/documentação e testes de atualização com backup. Releases por plataforma com estado explícito; não declarar que funciona no macOS, Android ou hardware se só houve fixture ou Linux CI. Preservar dados e rollback. Autonomia de missão pertence ao ÍMPETO, interpretação ao EXEGESE.
+
+## Checkpoint D1 — candidato local
+
+Adaptador de leitura POSIX validado em Linux; Windows/macOS, outros tipos de sistemas, IPC autenticado, cancelamento robusto, efeitos de escrita e descoberta de adaptador pendentes. Evidência: [VERIFICACAO-D1.md](VERIFICACAO-D1.md). Próxima rodada: DAG/lease/reconciliação, gramática tipada mais ampla e adaptador Windows em laboratório autorizado, sem afirmar suporte antes da prova.

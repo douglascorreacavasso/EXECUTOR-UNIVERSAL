@@ -1,0 +1,148 @@
+"""Adaptador de laboratório POSIX, leitura limitada; sem shell ou efeitos externos."""
+import hashlib
+import json
+import os
+import re
+import sqlite3
+import stat
+import time
+from pathlib import Path
+from .protocolo import canonical, digest, utc, validate
+
+CAPS = {"files.list", "files.sha256"}
+MAX_FILE = 1024 * 1024
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}\Z")
+
+class Executor:
+    def __init__(self, db_path, root, authorized_mission):
+        # A configuração local confiável é independente da mensagem EXEGESE.
+        validate("mission", authorized_mission)
+        if os.name != "posix" or not hasattr(os, "O_NOFOLLOW"):
+            raise RuntimeError("adaptador não homologado nesta plataforma")
+        self.policy = json.loads(canonical(authorized_mission))
+        self.root = Path(root).resolve(strict=True)
+        self.rootfd = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        self.db = sqlite3.connect(db_path)
+        self.db.execute("CREATE TABLE IF NOT EXISTS receipts (id TEXT PRIMARY KEY, request TEXT NOT NULL, receipt TEXT NOT NULL, evidence TEXT)")
+        self.db.execute("CREATE TABLE IF NOT EXISTS binding (id INTEGER PRIMARY KEY CHECK(id=1), config TEXT NOT NULL)")
+        st = os.fstat(self.rootfd)
+        binding = digest([self.policy, str(self.root), st.st_dev, st.st_ino])
+        with self.db:
+            self.db.execute("INSERT OR IGNORE INTO binding VALUES(1,?)", (binding,))
+            matching = self.db.execute("SELECT config FROM binding WHERE id=1").fetchone()[0] == binding
+        if not matching:
+            self.db.close()
+            os.close(self.rootfd)
+            raise PermissionError("banco vinculado a outra missão ou raiz")
+
+    def close(self):
+        self.db.close()
+        os.close(self.rootfd)
+
+    def _check(self, cmd):
+        m = self.policy
+        c = cmd["capability"]
+        if cmd["scope"] != m["scope"] or cmd["mission_id"] != m["mission_id"]:
+            raise PermissionError("escopo não autorizado localmente")
+        if c not in CAPS or c not in m["allowed_capabilities"] or cmd["effect_class"] != "read_only" or "read_only" not in m["allowed_effects"]:
+            raise PermissionError("capacidade/efeito não autorizado")
+        if cmd["capability_version"] != "1.0.0" or cmd["timeout_seconds"] > min(30, m["budget"]["max_duration_seconds"]):
+            raise PermissionError("versão ou orçamento incompatível")
+        i = cmd["inputs"]
+        if c == "files.list":
+            valid = set(i) == {"path", "max_entries"} and i["path"] == "." and type(i["max_entries"]) is int and 1 <= i["max_entries"] <= 50
+        else:
+            valid = set(i) == {"path"} and isinstance(i["path"], str) and NAME.fullmatch(i["path"])
+        if not valid:
+            raise PermissionError("entrada fora do adaptador de laboratório")
+        verifier = c + ".receipt"
+        if (cmd["verifier"] != verifier or
+            cmd["preconditions"] != [{"predicate_id": "scope.root.authorized", "arguments": {}}] or
+            cmd["postconditions"] != [{"predicate_id": verifier, "arguments": i.copy()}]):
+            raise PermissionError("declaração de verificação incompatível")
+        # Dependências são avaliadas pelo orquestrador confiável D1.
+
+    def _observe(self, cmd, deadline):
+        i = cmd["inputs"]
+        def check_time():
+            if time.monotonic() >= deadline:
+                raise TimeoutError("limite de observação")
+        check_time()
+        if cmd["capability"] == "files.list":
+            names = []
+            with os.scandir(self.rootfd) as scan:
+                for index, item in enumerate(scan):
+                    check_time()
+                    if index >= i["max_entries"]:
+                        raise ValueError("limite de entradas excedido")
+                    if item.is_file(follow_symlinks=False):
+                        names.append(item.name)
+            return {"entries": sorted(names)}
+        # Nome simples relativo ao descritor aberto; não segue links.
+        fd = os.open(i["path"], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=self.rootfd)
+        try:
+            before = os.fstat(fd)
+            if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or before.st_size > MAX_FILE:
+                raise ValueError("arquivo não regular, hardlink ou tamanho excedido")
+            h = hashlib.sha256()
+            size = 0
+            while True:
+                check_time()
+                block = os.read(fd, 65536)
+                if not block:
+                    break
+                size += len(block)
+                if size > MAX_FILE:
+                    raise ValueError("limite de bytes excedido")
+                h.update(block)
+            after = os.fstat(fd)
+            if (before.st_size, before.st_mtime_ns, before.st_ctime_ns, before.st_ino) != (after.st_size, after.st_mtime_ns, after.st_ctime_ns, after.st_ino) or size != after.st_size:
+                raise ValueError("arquivo mudou durante leitura")
+            return {"path": i["path"], "sha256": h.hexdigest(), "bytes": size}
+        finally:
+            os.close(fd)
+
+    def execute(self, cmd):
+        validate("command", cmd)
+        self._check(cmd)  # antes inclusive da leitura de recibos
+        key = digest([cmd["scope"], cmd["mission_id"], cmd["idempotency_key"]])
+        request = digest(cmd)
+        # Serialização SQLite do adaptador D1; somente leitura de arquivos.
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            row = self.db.execute("SELECT request,receipt,evidence FROM receipts WHERE id=?", (key,)).fetchone()
+            if row:
+                if row[0] != request:
+                    raise ValueError("colisão de idempotência")
+                return json.loads(row[1]), json.loads(row[2]) if row[2] else None
+            count = self.db.execute("SELECT count(*) FROM receipts").fetchone()[0]
+            # Banco dedicado por missão/escopo na configuração piloto.
+            if count >= self.policy["budget"]["max_tasks"]:
+                raise PermissionError("orçamento local esgotado")
+            started = utc()
+            evidence = None
+            verification = {"verifier": cmd["verifier"], "status": "not_run", "checks": []}
+            try:
+                deadline = time.monotonic() + cmd["timeout_seconds"]
+                first = self._observe(cmd, deadline)
+                second = self._observe(cmd, deadline)
+                if first != second or time.monotonic() >= deadline:
+                    raise ValueError("observações divergentes ou prazo excedido")
+                evidence = second
+                fingerprint = digest(evidence)
+                verification.update(status="passed", evidence_sha256=fingerprint,
+                    checks=[{"predicate_id": cmd["verifier"], "passed": True, "evidence_ref": "sha256:" + fingerprint}])
+                status, effects, summary = "succeeded", "verified", "Duas observações compatíveis."
+            except (OSError, ValueError, TimeoutError):
+                status, effects, summary = "failed", "none", "Observação não pôde ser verificada."
+                verification["status"] = "failed"
+            receipt = {
+                **{k: cmd[k] for k in ("schema_version", "mission_id", "task_id", "command_id", "scope")},
+                "receipt_id": "receipt-" + key, "command_sha256": request,
+                "adapter_id": "posix-readonly-d1", "adapter_version": "1.0.0",
+                "status": status, "effect_status": effects, "verification": verification,
+                "result_summary": summary, "started_at": started, "ended_at": utc(), "fixture": False,
+            }
+            validate("result", receipt)
+            self.db.execute("INSERT INTO receipts VALUES(?,?,?,?)", (key, request, canonical(receipt), canonical(evidence) if evidence is not None else None))
+            return receipt, evidence

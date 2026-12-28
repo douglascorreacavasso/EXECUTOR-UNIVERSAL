@@ -179,3 +179,28 @@ instaladores/
 ```
 
 Python 3.11+ e SQLite para núcleo. UI local por WebView opcional; plataforma e dependências selecionadas por ensaio. Separar dados/credenciais do pacote, instalador único por plataforma suportada, backup e rollback; fonte, documentação, CI, screenshots reais e instaladores apenas após validação. Referências: [BIM agente](https://github.com/douglascorreacavasso/BIM---o-Jarvis/blob/main/PROGRAMA/bat/bim_agente.py) tem funções exploratórias e execução de tarefas isoladas; reaproveitar seletivamente após validar compatibilidade. [MOTRIZ](https://github.com/douglascorreacavasso/MOTRIZ-Fabrica-de-Motores) define contratos de motores e banco de provas. Nenhuma integração ou adaptação executada nesta fase.
+
+## Implementação parcial D1
+
+Adaptador POSIX tem allowlist independente, raiz por descritor, leitura limitada, duplicação controlada por recibo persistente, verificação por duas observações e recusa de links.
+
+Adaptador de leitura POSIX validado em Linux; Windows/macOS, outros tipos de sistemas, IPC autenticado, cancelamento robusto, efeitos de escrita e descoberta de adaptador pendentes.
+
+```mermaid
+flowchart TD
+ A[Missão e critérios autorizados] --> B[ÍMPETO: fila persistente]
+ B --> C[EXEGESE: comando tipado]
+ C --> D[Executor: política local]
+ D --> E{Ação permitida?}
+ E -->|Sim| F[Leitura real e verificação]
+ E -->|Não| G[Falha ou bloqueio]
+ F --> H[Recibo e evidência]
+ H --> I[ÍMPETO confere critério]
+ G --> J[Marca incompleta]
+ I --> K{Tarefas restantes?}
+ J --> K
+ K -->|Sim| B
+ K -->|Não| L[Concluída ou incompleta]
+```
+
+Cada módulo grava SQLite próprio, sem fusão; callbacks locais e sem transporte externo autenticado.
