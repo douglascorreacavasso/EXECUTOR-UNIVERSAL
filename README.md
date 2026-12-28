@@ -1,6 +1,6 @@
 # EXECUTOR UNIVERSAL — Motor de Execução Adaptativa
 
-**Versão candidata:** 0.1.0-d10.candidate.1 · 28/12/2026  
+**Versão candidata:** 0.1.0-d11.candidate.1 · 28/12/2026  
 **Direção:** Douglas Corrêa Cavasso  
 **Estado:** quinto piloto funcional em Linux, aprendizado especializado e processos separados; não homologado.
 
@@ -9,7 +9,10 @@ Executor Universal recebe uma ação tipada, verifica a autorização e a capaci
 - [Arquitetura e requisitos](documentos/ARQUITETURA.md)
 - [Roadmap e testes](documentos/PLANO-DE-DESENVOLVIMENTO.md)
 - [Integração entre os três programas](documentos/INTEGRACAO-TRIADE.md)
-- [Arquitetura e diagramas em Word](documentos/ARQUITETURA-D10.docx)
+- [Arquitetura e diagramas em Word D11](documentos/ARQUITETURA-D11.docx)
+- [Perfil D11](contratos/PERFIL-D11.md)
+- [Evidências D11](documentos/VERIFICACAO-D11.md)
+- [Arquitetura D10 (histórico)](documentos/ARQUITETURA-D10.docx)
 - [Perfil de execução D10](contratos/PERFIL-D10.md)
 - [Evidência de testes D10](documentos/VERIFICACAO-D10.md)
 - [Perfil de execução D4](contratos/PERFIL-D4.md)
@@ -90,3 +93,11 @@ Perfil opt-in de autorização estática por critério e verificação independe
 60 testes próprios, sete novos. POSIX real em temporários: hash/tamanho estritos, idempotência e catálogo mínimo; path, tarefa, capacidade e escopo divergentes recusados antes de recibos. Digest/tamanho incompatíveis retornam falha, sem evidência de sucesso; binding impede alterar perfil no mesmo DB. Critério dinâmico recusado. Sonda Windows em double: autorização de tarefa/caminho, duas observações e resultado de critério, sem recibo; recusa dependências sem prova. Nenhuma chamada Windows real.
 
 [Word D10](documentos/ARQUITETURA-D10.docx) · [Perfil D10](contratos/PERFIL-D10.md) · [Evidência D10](documentos/VERIFICACAO-D10.md). Candidato, não homologado.
+
+## D11 — Laboratório POSIX de artefatos reversíveis
+
+Executor Universal ganha sua primeira escrita real reversível, isolada de RPC: criação de texto exclusivamente em sandbox privada, vinculada à missão, com verificação e journal de recuperação.
+
+69 testes locais, nove novos em diretórios temporários POSIX reais. Criação, repetição, rollback, pré-existência, symlink/hardlink, alteração de conteúdo, substituição, vínculo da raiz e falha de escrita verificados. 246 testes unitários e de integração aprovados (64 EXEGESE, 69 Executor, 113 ÍMPETO); 24 novos e 222 regressões. Três verificações D0 adicionais de formato (3 schemas, 3 fixtures, 7 negativos, 3 hashes e correlação de IDs por repositório). Laboratório Linux/POSIX; sem CI remota.
+
+**Limites:** API local opt-in, fora do catálogo e de receipts RPC. Não há proteção contra processo hostil com mesmo UID; verificação/unlink não atômicos. Sem Windows nativo ou escrita em arquivos pessoais.

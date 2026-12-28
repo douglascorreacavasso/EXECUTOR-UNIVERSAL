@@ -140,3 +140,11 @@ Sonda candidata Windows por handle relativo de raiz confiável, dupla observaç�
 Perfil opt-in de autorização estática por critério e verificação independente do resultado; sonda Windows por missão candidata e isolada.
 
 A sessão ÍMPETO consome ticks duráveis, revalida recibos de seu journal para estimar duração e mantém o orçamento da carteira. EXEGESE devolve alternativas declaradas, compila critérios estáticos e exige escolha quando há ambiguidade. Executor opt-in verifica grants estáticos e critério independentemente, sem dar autoridade ao pedido. Sonda Windows permanece fora do RPC/catálogo. [Perfil D10](../contratos/PERFIL-D10.md).
+
+## D11 — fronteiras
+
+Executor Universal ganha sua primeira escrita real reversível, isolada de RPC: criação de texto exclusivamente em sandbox privada, vinculada à missão, com verificação e journal de recuperação.
+
+A missão e aprovação fixam nome e hash. Prepared antecede criação exclusiva; fsync e verificação precedem created. Reversão só de artefato próprio após conferir identidade e conteúdo; estado incerto permanece bloqueado.
+
+Gerente/BIM autoriza missão e regra; ÍMPETO mantém sessão, EXEGESE interpreta ou resolve referência, Executor executa capacidades concedidas. A escrita D11 é laboratório isolado e não constitui rota RPC; CAIN não eleva autorização. [Perfil comum](../contratos/PERFIL-D11.md).

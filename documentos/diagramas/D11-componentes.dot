@@ -1,0 +1,6 @@
+digraph D11 { graph [bgcolor="white", rankdir=TB, pad=0.14,nodesep=0.27,ranksep=0.32,dpi=170]; node [shape=box,style="rounded,filled",fillcolor="#EAF2F6",color="#647F8D",fontname="DejaVu Sans",fontsize=13]; edge [color="#647F8D",fontname="DejaVu Sans",fontsize=10]; a[label="Operador + missão
+grant sandbox_write"]; b[label="SandboxArtifacts
+validação e autorização"]; c[label="Journal SQLite externo",shape=cylinder]; d[label="Fd raiz 0700
+O_EXCL / O_NOFOLLOW"]; e[label="Artefato .txt 0600
+≤64 KiB",fillcolor="#DDF2E5"]; f[label="Rollback local verificado"]; g[label="Worker RPC existente
+sem rota de escrita",style="rounded,dashed,filled",fillcolor="#FFF1CE"]; a->b; b->c[dir=both]; b->d; d->e; e->f; f->c; g->b[style=dashed,label="isolado",arrowhead=none]; {rank=same;b;c;g};}

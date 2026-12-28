@@ -91,3 +91,15 @@ D10: executar ensaio nativo em Windows autorizado, revisar assinatura ABI/handli
 60 testes próprios, sete novos. POSIX real em temporários: hash/tamanho estritos, idempotência e catálogo mínimo; path, tarefa, capacidade e escopo divergentes recusados antes de recibos. Digest/tamanho incompatíveis retornam falha, sem evidência de sucesso; binding impede alterar perfil no mesmo DB. Critério dinâmico recusado. Sonda Windows em double: autorização de tarefa/caminho, duas observações e resultado de critério, sem recibo; recusa dependências sem prova. Nenhuma chamada Windows real.
 
 D11: executar os ensaios Windows D9/D10 em laboratório autorizado, validar identidade de raiz e concorrência reais, recibos e dependências; avaliar efeitos reversíveis em sandbox separada sem promover automaticamente. [Evidências](VERIFICACAO-D10.md), [Word](ARQUITETURA-D10.docx).
+
+## D11 concluída no candidato
+
+69 testes locais, nove novos em diretórios temporários POSIX reais. Criação, repetição, rollback, pré-existência, symlink/hardlink, alteração de conteúdo, substituição, vínculo da raiz e falha de escrita verificados.
+
+246 testes unitários e de integração aprovados (64 EXEGESE, 69 Executor, 113 ÍMPETO); 24 novos e 222 regressões. Três verificações D0 adicionais de formato (3 schemas, 3 fixtures, 7 negativos, 3 hashes e correlação de IDs por repositório). Laboratório Linux/POSIX; sem CI remota.
+
+### D12 proposta
+
+Reconciliação explícita de estados incertos, verificação de pós-condições após reinício e primeira bancada Windows autorizada. Só depois avaliar contrato de escrita integrado.
+
+**Não homologado:** API local opt-in, fora do catálogo e de receipts RPC. Não há proteção contra processo hostil com mesmo UID; verificação/unlink não atômicos. Sem Windows nativo ou escrita em arquivos pessoais.

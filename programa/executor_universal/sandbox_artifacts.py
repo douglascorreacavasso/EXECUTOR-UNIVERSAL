@@ -1,0 +1,160 @@
+"""D11: criação de texto e rollback restrito em sandbox POSIX privada.
+Apenas configuração local confiável; sem worker, shell, catálogo ou D0 receipt.
+A raiz pertence ao operador e precisa ser exclusiva: não protege de processo
+hostil rodando com o mesmo UID, nem de mudanças externas durante unlink.
+"""
+import hashlib,json,os,re,sqlite3,stat
+from pathlib import Path
+from .protocolo import canonical,digest,validate
+
+LIMIT=65536
+NAME=re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,75}\.txt\Z")
+HEX=re.compile(r"[a-f0-9]{64}\Z")
+
+class SandboxArtifacts:
+    def __init__(self,db_path,root,mission):
+        validate("mission",mission)
+        if (os.name!="posix" or not hasattr(os,"O_NOFOLLOW") or not hasattr(os,"O_DIRECTORY") or
+            not all(f in os.supports_dir_fd for f in (os.open,os.stat,os.unlink))):
+            raise RuntimeError("sandbox POSIX necessária")
+        if ("sandbox_write" not in mission["allowed_effects"] or "sandbox.text.create" not in mission["allowed_capabilities"]
+            or len(mission["criteria"])>min(16,mission["budget"]["max_tasks"])):
+            raise PermissionError("missão não autoriza sandbox")
+        self._grants={}
+        for i,c in enumerate(json.loads(canonical(mission["criteria"])),1):
+            a=c["arguments"]
+            if (c["predicate_id"]!="sandbox.text.created" or set(a)!={"name","sha256","max_bytes"} or
+                not isinstance(a["name"],str) or not NAME.fullmatch(a["name"]) or
+                not isinstance(a["sha256"],str) or not HEX.fullmatch(a["sha256"]) or
+                type(a["max_bytes"]) is not int or not 0<=a["max_bytes"]<=LIMIT):
+                raise PermissionError("critério fora do perfil sandbox")
+            self._grants[f"task-{i:03d}"]=a
+        names=[a["name"].casefold() for a in self._grants.values()]
+        if len(set(names))!=len(names):raise ValueError("nomes duplicados")
+        root=Path(root).absolute();db=Path(db_path).resolve()
+        if db==root.resolve() or root.resolve() in db.parents:raise ValueError("journal deve ficar fora da sandbox")
+        self.fd=os.open(root,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+        self.db=None
+        try:
+            st=self._root()
+            self.db=sqlite3.connect(db)
+            self.db.executescript("""
+                CREATE TABLE IF NOT EXISTS sandbox_binding(id INTEGER PRIMARY KEY CHECK(id=1), value TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS artifacts(task TEXT PRIMARY KEY,name TEXT NOT NULL,sha TEXT NOT NULL,
+                    bytes INTEGER NOT NULL,state TEXT NOT NULL,dev TEXT,ino TEXT,reason TEXT);
+            """)
+            value=digest([mission,str(root),st.st_dev,st.st_ino,"sandbox-text-d11"])
+            with self.db:
+                self.db.execute("INSERT OR IGNORE INTO sandbox_binding VALUES(1,?)",(value,))
+                if self.db.execute("SELECT value FROM sandbox_binding WHERE id=1").fetchone()[0]!=value:
+                    raise PermissionError("journal vinculado a outra raiz/missão")
+        except BaseException:
+            if self.db is not None:self.db.close()
+            os.close(self.fd);raise
+
+    def _root(self):
+        st=os.fstat(self.fd)
+        if not stat.S_ISDIR(st.st_mode) or st.st_uid!=os.geteuid() or stat.S_IMODE(st.st_mode)!=0o700:
+            raise PermissionError("raiz deve ser privada 0700 e do usuário local")
+        return st
+
+    def close(self):
+        self.db.close();os.close(self.fd)
+
+    def _grant(self,task):
+        if not isinstance(task,str) or task not in self._grants:raise PermissionError("tarefa não autorizada")
+        return self._grants[task]
+
+    def report(self,task):
+        self._grant(task)
+        r=self.db.execute("SELECT task,name,sha,bytes,state,dev,ino,reason FROM artifacts WHERE task=?",(task,)).fetchone()
+        if r is None:return None
+        return dict(zip(("task_id","name","sha256","bytes","state","device","inode","reason"),r))
+
+    def _verify(self,name,expected_hash,size,identity):
+        self._root()
+        fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=self.fd)
+        try:
+            before=os.fstat(fd)
+            if (not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or before.st_uid!=os.geteuid()
+                or stat.S_IMODE(before.st_mode)!=0o600 or before.st_size!=size or
+                (str(before.st_dev),str(before.st_ino))!=identity):
+                raise PermissionError("identidade/metadados da criação divergentes")
+            h=hashlib.sha256();count=0
+            while True:
+                block=os.read(fd,65536)
+                if not block:break
+                count+=len(block)
+                if count>size:raise PermissionError("tamanho divergente")
+                h.update(block)
+            after=os.fstat(fd)
+            if (count!=size or h.hexdigest()!=expected_hash or
+                (before.st_size,before.st_mtime_ns,before.st_ctime_ns,before.st_nlink)!=(after.st_size,after.st_mtime_ns,after.st_ctime_ns,after.st_nlink)):
+                raise PermissionError("conteúdo mudou")
+        finally:os.close(fd)
+
+    def create(self,task,text,*,approved=False):
+        if approved is not True:raise PermissionError("escrita exige autorização explícita")
+        a=self._grant(task);self._root()
+        if not isinstance(text,str) or "\x00" in text:raise ValueError("texto inválido")
+        raw=text.encode("utf-8")
+        if len(raw)>a["max_bytes"] or hashlib.sha256(raw).hexdigest()!=a["sha256"]:
+            raise PermissionError("conteúdo fora do grant")
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            old=self.report(task)
+            if old is not None:
+                if old["state"]=="created":
+                    self._verify(a["name"],a["sha256"],len(raw),(old["device"],old["inode"]))
+                return old  # histórico; prepared/uncertain nunca reexecuta
+            self.db.execute("INSERT INTO artifacts VALUES(?,?,?,?,'prepared',NULL,NULL,NULL)",(task,a["name"],a["sha256"],len(raw)))
+        # journal confirmado antes de O_EXCL; crash não permite repetir abertura.
+        try:
+            fd=os.open(a["name"],os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600,dir_fd=self.fd)
+        except FileExistsError:
+            with self.db:self.db.execute("UPDATE artifacts SET state='blocked',reason='name_exists' WHERE task=? AND state='prepared'",(task,))
+            return self.report(task)
+        try:
+            try:
+                os.fchmod(fd,0o600)
+                view=memoryview(raw)
+                while view:
+                    n=os.write(fd,view)
+                    if n<=0:raise OSError("gravação incompleta")
+                    view=view[n:]
+                os.fsync(fd);st=os.fstat(fd)
+                identity=(str(st.st_dev),str(st.st_ino))
+            finally:os.close(fd)
+            os.fsync(self.fd)
+            self._verify(a["name"],a["sha256"],len(raw),identity)
+            with self.db:
+                self.db.execute("UPDATE artifacts SET state='created',dev=?,ino=? WHERE task=? AND state='prepared'",(*identity,task))
+        except Exception:
+            with self.db:self.db.execute("UPDATE artifacts SET state='uncertain',reason='create_not_verified' WHERE task=? AND state='prepared'",(task,))
+            raise
+        return self.report(task)
+
+    def rollback(self,task,*,approved=False):
+        if approved is not True:raise PermissionError("rollback exige autorização")
+        a=self._grant(task);self._root()
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            row=self.report(task)
+            if row is None:raise PermissionError("criação não comprovada")
+            if row["state"]=="rolled_back":return row
+            if row["state"]!="created":raise PermissionError("estado incerto ou bloqueado")
+            identity=(row["device"],row["inode"])
+            self._verify(a["name"],a["sha256"],row["bytes"],identity)
+            self.db.execute("UPDATE artifacts SET state='rollback_pending' WHERE task=?",(task,))
+        try:
+            self._verify(a["name"],a["sha256"],row["bytes"],identity)
+            # Raiz privada, operadores confiáveis; unlink não é atômico com stat.
+            st=os.stat(a["name"],dir_fd=self.fd,follow_symlinks=False)
+            if (str(st.st_dev),str(st.st_ino))!=identity or st.st_nlink!=1:
+                raise PermissionError("identidade alterada")
+            os.unlink(a["name"],dir_fd=self.fd);os.fsync(self.fd)
+            with self.db:self.db.execute("UPDATE artifacts SET state='rolled_back' WHERE task=? AND state='rollback_pending'",(task,))
+        except Exception:
+            with self.db:self.db.execute("UPDATE artifacts SET state='uncertain',reason='rollback_not_verified' WHERE task=? AND state='rollback_pending'",(task,))
+            raise
+        return self.report(task)

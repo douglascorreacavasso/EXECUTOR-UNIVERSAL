@@ -1,0 +1,7 @@
+# Sandbox D11 — operações locais e estados
+
+`SandboxArtifacts(db_path,root,mission)` separado do executor RPC e de receipts D0. Missão explícita sandbox_write + sandbox.text.create, apenas critérios sandbox.text.created com {name,sha256,max_bytes}, nome simples .txt, até 16 tarefas, 64 KiB de UTF-8 por arquivo. Raiz exclusiva 0700 pertencente ao UID local, fd fixado, journal fora da raiz vinculado à missão e identidade da raiz. `create(task_id,text,approved=True)`: valida bytes/hash exatos, grava prepared antes do O_EXCL/O_NOFOLLOW, fsync, verifica inode/device/hash/tamanho/modo 0600/um link, grava created. Repetição verifica o arquivo existente sem nova escrita. `rollback(task_id,approved=True)`: só created comprovado, verifica hash e identidade, grava rollback_pending, remove apenas o artefato próprio, fsync, grava rolled_back; não recria e não apaga arquivos alheios. Estado prepared/rollback_pending incerto não repete nem limpa automaticamente; exige análise humana. A raiz deve ser exclusiva, sem processos hostis de mesmo UID; verificação e unlink não são atômicos. Não suporta Windows nativo, shell, caminhos arbitrários, sobrescrita, rede ou execução de código. Nenhuma ligação automática entre consulta de referência e escrita.
+
+## Recuperação
+
+Estado prepared ou rollback_pending não autoriza reexecução nem eliminação. Preservar journal e raiz, inspecionar manualmente sob autorização e registrar decisão fora do fluxo candidato. Arquivo preexistente, link, inode ou conteúdo alterado são recusados.

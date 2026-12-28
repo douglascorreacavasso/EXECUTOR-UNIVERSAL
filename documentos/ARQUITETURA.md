@@ -416,3 +416,15 @@ flowchart TD
 ```
 
 [Word](ARQUITETURA-D10.docx), fontes [componentes](diagramas/D10-componentes.dot), [fluxograma](diagramas/D10-fluxo.dot) e [perfil](../contratos/PERFIL-D10.md).
+
+## D11 — Laboratório POSIX de artefatos reversíveis
+
+Executor Universal ganha sua primeira escrita real reversível, isolada de RPC: criação de texto exclusivamente em sandbox privada, vinculada à missão, com verificação e journal de recuperação.
+
+A missão e aprovação fixam nome e hash. Prepared antecede criação exclusiva; fsync e verificação precedem created. Reversão só de artefato próprio após conferir identidade e conteúdo; estado incerto permanece bloqueado.
+
+Journal SQLite fora da raiz vinculado à missão e inode/device. Criação O_EXCL/O_NOFOLLOW, raiz 0700 e arquivo 0600. Rollback_pending antes do unlink; verificação de hash e identidade. Repetição nunca sobrescreve.
+
+**Limites:** API local opt-in, fora do catálogo e de receipts RPC. Não há proteção contra processo hostil com mesmo UID; verificação/unlink não atômicos. Sem Windows nativo ou escrita em arquivos pessoais.
+
+[Word D11 com diagramas](ARQUITETURA-D11.docx) · [Componentes DOT](diagramas/D11-componentes.dot) · [Fluxograma DOT](diagramas/D11-fluxo.dot) · [Perfil](../contratos/PERFIL-D11.md)

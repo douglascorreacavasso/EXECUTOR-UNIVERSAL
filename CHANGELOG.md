@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.1.0-d11.candidate.1 — 28/12/2026
+
+- Executor Universal ganha sua primeira escrita real reversível, isolada de RPC: criação de texto exclusivamente em sandbox privada, vinculada à missão, com verificação e journal de recuperação.
+- 24 novos testes + 222 regressões: 246/246.
+- Word D11, diagramas DOT, perfil e evidências; D10 preservado.
+
 ## 0.1.0-d10.candidate.1 — 28/12/2026
 
 - Perfil opt-in de autorização estática por critério e verificação independente do resultado; sonda Windows por missão candidata e isolada.
