@@ -428,3 +428,27 @@ Journal SQLite fora da raiz vinculado à missão e inode/device. Criação O_EXC
 **Limites:** API local opt-in, fora do catálogo e de receipts RPC. Não há proteção contra processo hostil com mesmo UID; verificação/unlink não atômicos. Sem Windows nativo ou escrita em arquivos pessoais.
 
 [Word D11 com diagramas](ARQUITETURA-D11.docx) · [Componentes DOT](diagramas/D11-componentes.dot) · [Fluxograma DOT](diagramas/D11-fluxo.dot) · [Perfil](../contratos/PERFIL-D11.md)
+
+## D12 — Reconciliação de operações interrompidas
+
+O Executor preserva a identidade do artefato criado antes de gravar seus bytes. Em caso de interrupção, um operador autorizado pode reconciliar o journal sem reexecutar a criação ou eliminar arquivos automaticamente.
+
+Observação verifica se o artefato está ausente, não comprovado, divergente ou íntegro. Com aprovação e confirmação de parada, atualiza apenas o journal: created se verificado, abandoned ou rolled_back se ausente. Divergências permanecem bloqueadas.
+
+Device/inode próprios são persistidos após abertura exclusiva e antes de escrever. Hash, tamanho, tipo, dono e links são verificados; fsync antes de reclassificar. Rollback só mediante nova autorização D11. Raiz privada e journal externo mantidos.
+
+**Limites:** Não repara conteúdo parcial, não escreve ou remove na reconciliação e não prova autoria de remoção por ausência. Confirmação externa de parada, raiz exclusiva; Windows nativo e RPC de escrita pendentes.
+
+[Word D12 com diagramas](ARQUITETURA-D12.docx) · [Componentes DOT](diagramas/D12-componentes.dot) · [Fluxograma DOT](diagramas/D12-fluxo.dot) · [Perfil](../contratos/PERFIL-D12.md)
+
+```mermaid
+flowchart TD
+ A[Estado incerto e autorização] --> B[Observar artefato]
+ B --> C{Evidência?}
+ C -->|verificado| D[fsync e created]
+ C -->|ausente| E[fsync e abandoned ou rolled_back]
+ C -->|não comprovado ou divergente| F[Manter bloqueio]
+ D --> G[Sem recriar ou excluir]
+ E --> G
+ F --> G
+```

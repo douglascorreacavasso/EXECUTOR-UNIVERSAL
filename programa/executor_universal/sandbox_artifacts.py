@@ -71,7 +71,7 @@ class SandboxArtifacts:
         if r is None:return None
         return dict(zip(("task_id","name","sha256","bytes","state","device","inode","reason"),r))
 
-    def _verify(self,name,expected_hash,size,identity):
+    def _verify(self,name,expected_hash,size,identity,*,durable=False):
         self._root()
         fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=self.fd)
         try:
@@ -91,6 +91,7 @@ class SandboxArtifacts:
             if (count!=size or h.hexdigest()!=expected_hash or
                 (before.st_size,before.st_mtime_ns,before.st_ctime_ns,before.st_nlink)!=(after.st_size,after.st_mtime_ns,after.st_ctime_ns,after.st_nlink)):
                 raise PermissionError("conteúdo mudou")
+            if durable:os.fsync(fd)
         finally:os.close(fd)
 
     def create(self,task,text,*,approved=False):
@@ -117,13 +118,17 @@ class SandboxArtifacts:
         try:
             try:
                 os.fchmod(fd,0o600)
+                st=os.fstat(fd);identity=(str(st.st_dev),str(st.st_ino))
+                # D12: identidade própria persistida antes de começar a escrita.
+                with self.db:
+                    if self.db.execute("UPDATE artifacts SET dev=?,ino=? WHERE task=? AND state='prepared'",(*identity,task)).rowcount!=1:
+                        raise PermissionError("journal mudou")
                 view=memoryview(raw)
                 while view:
                     n=os.write(fd,view)
                     if n<=0:raise OSError("gravação incompleta")
                     view=view[n:]
-                os.fsync(fd);st=os.fstat(fd)
-                identity=(str(st.st_dev),str(st.st_ino))
+                os.fsync(fd)
             finally:os.close(fd)
             os.fsync(self.fd)
             self._verify(a["name"],a["sha256"],len(raw),identity)
@@ -158,3 +163,43 @@ class SandboxArtifacts:
             with self.db:self.db.execute("UPDATE artifacts SET state='uncertain',reason='rollback_not_verified' WHERE task=? AND state='rollback_pending'",(task,))
             raise
         return self.report(task)
+
+    def inspect_recovery(self,task):
+        """D12: observação sem mutação; nunca adota identidade desconhecida."""
+        a=self._grant(task);self._root()
+        row=self.report(task)
+        if row is None:raise PermissionError("sem journal")
+        try:os.stat(a["name"],dir_fd=self.fd,follow_symlinks=False)
+        except FileNotFoundError:status="absent"
+        else:
+            if row["device"] is None or row["inode"] is None:status="unproven"
+            else:
+                try:self._verify(a["name"],a["sha256"],row["bytes"],(row["device"],row["inode"]))
+                except (OSError,PermissionError):status="mismatch"
+                else:status="verified"
+        return {"journal":row,"observation":status}
+
+    def reconcile(self,task,*,approved=False,confirmed_stopped=False):
+        """Reclassifica somente após confirmação externa; nunca escreve/apaga arquivo."""
+        if approved is not True or confirmed_stopped is not True:
+            raise PermissionError("reconciliação exige aprovação e operador anterior parado")
+        a=self._grant(task);self._root()
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            obs=self.inspect_recovery(task);row=obs["journal"];status=obs["observation"]
+            if row["state"] not in ("prepared","rollback_pending","uncertain"):
+                raise PermissionError("estado não requer reconciliação")
+            rollback=row["state"]=="rollback_pending" or row["reason"]=="rollback_not_verified"
+            if status=="absent":
+                # Ausência observada, não prova autoria da remoção nem que nunca existiu.
+                os.fsync(self.fd)
+                state="rolled_back" if rollback else "abandoned"
+                reason="reconciled_absent"
+            elif status=="verified":
+                self._verify(a["name"],a["sha256"],row["bytes"],(row["device"],row["inode"]),durable=True)
+                os.fsync(self.fd)
+                state="created";reason="reconciled_present"
+            else:
+                return {"journal":row,"observation":status,"reconciled":False}
+            self.db.execute("UPDATE artifacts SET state=?,reason=? WHERE task=?",(state,reason,task))
+        return {"journal":self.report(task),"observation":status,"reconciled":True}

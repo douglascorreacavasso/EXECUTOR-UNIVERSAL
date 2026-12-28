@@ -1,0 +1,6 @@
+# Sandbox D12 — reconciliação e estados
+
+D11 persiste prepared antes da criação exclusiva; D12 persiste device/inode próprios imediatamente após abrir O_EXCL e antes de gravar. `inspect_recovery(task)` observa sem alteração: absent, unproven (identidade não registrada), mismatch (tipo, dono, modo, hardlink, bytes, hash ou identidade divergentes), verified. `reconcile(task,approved=True,confirmed_stopped=True)` só em prepared, uncertain ou rollback_pending, mesma raiz e missão. Se identidade provada e conteúdo completo, verifica e fsyncs arquivo/raiz, transita para created (não executa rollback novamente); operador pode pedir novo rollback explícito. Se ausente, fsync da raiz e transita para abandoned após criação incerta, ou rolled_back após rollback incerto; registra ausência observada, não autoria de remoção. Nunca recria após abandoned. Se unproven/mismatch, permanece bloqueado, sem adoção/apagamento automático. Confirmação de que processo anterior parou é responsabilidade externa. Limites D11 (raiz exclusiva privada, journal confiável, POSIX, verificação/unlink não atômicos), sem RPC ou autorização ampliada.
+
+
+Verificação não equivale a autoria da remoção. Arquivos não comprovados ficam intocados.

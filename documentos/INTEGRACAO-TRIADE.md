@@ -148,3 +148,11 @@ Executor Universal ganha sua primeira escrita real reversível, isolada de RPC: 
 A missão e aprovação fixam nome e hash. Prepared antecede criação exclusiva; fsync e verificação precedem created. Reversão só de artefato próprio após conferir identidade e conteúdo; estado incerto permanece bloqueado.
 
 Gerente/BIM autoriza missão e regra; ÍMPETO mantém sessão, EXEGESE interpreta ou resolve referência, Executor executa capacidades concedidas. A escrita D11 é laboratório isolado e não constitui rota RPC; CAIN não eleva autorização. [Perfil comum](../contratos/PERFIL-D11.md).
+
+## D12 — fronteiras
+
+O Executor preserva a identidade do artefato criado antes de gravar seus bytes. Em caso de interrupção, um operador autorizado pode reconciliar o journal sem reexecutar a criação ou eliminar arquivos automaticamente.
+
+Observação verifica se o artefato está ausente, não comprovado, divergente ou íntegro. Com aprovação e confirmação de parada, atualiza apenas o journal: created se verificado, abandoned ou rolled_back se ausente. Divergências permanecem bloqueadas.
+
+Gerente/BIM autoriza missão e regra; ÍMPETO mantém sessão, EXEGESE interpreta ou resolve referência, Executor executa capacidades concedidas. A escrita/reconciliação D12 é laboratório isolado e não constitui rota RPC; CAIN não eleva autorização. [Perfil comum](../contratos/PERFIL-D12.md).

@@ -1,15 +1,18 @@
 # EXECUTOR UNIVERSAL — Motor de Execução Adaptativa
 
-**Versão candidata:** 0.1.0-d11.candidate.1 · 28/12/2026  
+**Versão candidata:** 0.1.0-d12.candidate.1 · 28/12/2026  
 **Direção:** Douglas Corrêa Cavasso  
-**Estado:** quinto piloto funcional em Linux, aprendizado especializado e processos separados; não homologado.
+**Estado:** candidato D12 funcional em laboratório Linux, com aprendizado especializado e processos separados; não homologado.
 
 Executor Universal recebe uma ação tipada, verifica a autorização e a capacidade disponível, seleciona o adaptador compatível, realiza a ação de forma controlada e devolve recibo verificável. Universal significa núcleo extensível e adaptável, não permissão ilimitada ou suporte imediato a todos os sistemas.
 
 - [Arquitetura e requisitos](documentos/ARQUITETURA.md)
 - [Roadmap e testes](documentos/PLANO-DE-DESENVOLVIMENTO.md)
 - [Integração entre os três programas](documentos/INTEGRACAO-TRIADE.md)
-- [Arquitetura e diagramas em Word D11](documentos/ARQUITETURA-D11.docx)
+- [Arquitetura e diagramas em Word D12](documentos/ARQUITETURA-D12.docx)
+- [Perfil D12](contratos/PERFIL-D12.md)
+- [Evidências D12](documentos/VERIFICACAO-D12.md)
+- [Arquitetura D11 (histórico)](documentos/ARQUITETURA-D11.docx)
 - [Perfil D11](contratos/PERFIL-D11.md)
 - [Evidências D11](documentos/VERIFICACAO-D11.md)
 - [Arquitetura D10 (histórico)](documentos/ARQUITETURA-D10.docx)
@@ -101,3 +104,11 @@ Executor Universal ganha sua primeira escrita real reversível, isolada de RPC: 
 69 testes locais, nove novos em diretórios temporários POSIX reais. Criação, repetição, rollback, pré-existência, symlink/hardlink, alteração de conteúdo, substituição, vínculo da raiz e falha de escrita verificados. 246 testes unitários e de integração aprovados (64 EXEGESE, 69 Executor, 113 ÍMPETO); 24 novos e 222 regressões. Três verificações D0 adicionais de formato (3 schemas, 3 fixtures, 7 negativos, 3 hashes e correlação de IDs por repositório). Laboratório Linux/POSIX; sem CI remota.
 
 **Limites:** API local opt-in, fora do catálogo e de receipts RPC. Não há proteção contra processo hostil com mesmo UID; verificação/unlink não atômicos. Sem Windows nativo ou escrita em arquivos pessoais.
+
+## D12 — Reconciliação de operações interrompidas
+
+O Executor preserva a identidade do artefato criado antes de gravar seus bytes. Em caso de interrupção, um operador autorizado pode reconciliar o journal sem reexecutar a criação ou eliminar arquivos automaticamente.
+
+79 testes locais, dez novos: oito de reconciliação POSIX e dois gates da bancada Windows. Falhas reais injetadas em escrita, fsync e unlink; identidade desconhecida, parcial ou substituída não foi adotada. O ensaio Windows recusou execução no Linux. 269 testes unitários e de integração aprovados (70 EXEGESE, 79 Executor, 120 ÍMPETO); 23 novos e 246 regressões. Três verificações D0 adicionais de formato. Laboratório Linux/POSIX, sem CI remota.
+
+**Limites:** Não repara conteúdo parcial, não escreve ou remove na reconciliação e não prova autoria de remoção por ausência. Confirmação externa de parada, raiz exclusiva; Windows nativo e RPC de escrita pendentes.

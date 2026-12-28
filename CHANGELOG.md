@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.1.0-d12.candidate.1 — 28/12/2026
+
+- O Executor preserva a identidade do artefato criado antes de gravar seus bytes. Em caso de interrupção, um operador autorizado pode reconciliar o journal sem reexecutar a criação ou eliminar arquivos automaticamente.
+- 23 novos testes + 246 regressões: 269/269.
+- Word D12, diagramas DOT, perfil e evidências; D11 preservado.
+
 ## 0.1.0-d11.candidate.1 — 28/12/2026
 
 - Executor Universal ganha sua primeira escrita real reversível, isolada de RPC: criação de texto exclusivamente em sandbox privada, vinculada à missão, com verificação e journal de recuperação.

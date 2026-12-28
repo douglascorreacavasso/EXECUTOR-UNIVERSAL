@@ -103,3 +103,15 @@ D11: executar os ensaios Windows D9/D10 em laboratório autorizado, validar iden
 Reconciliação explícita de estados incertos, verificação de pós-condições após reinício e primeira bancada Windows autorizada. Só depois avaliar contrato de escrita integrado.
 
 **Não homologado:** API local opt-in, fora do catálogo e de receipts RPC. Não há proteção contra processo hostil com mesmo UID; verificação/unlink não atômicos. Sem Windows nativo ou escrita em arquivos pessoais.
+
+## D12 concluída no candidato
+
+79 testes locais, dez novos: oito de reconciliação POSIX e dois gates da bancada Windows. Falhas reais injetadas em escrita, fsync e unlink; identidade desconhecida, parcial ou substituída não foi adotada. O ensaio Windows recusou execução no Linux.
+
+269 testes unitários e de integração aprovados (70 EXEGESE, 79 Executor, 120 ÍMPETO); 23 novos e 246 regressões. Três verificações D0 adicionais de formato. Laboratório Linux/POSIX, sem CI remota.
+
+### D13 proposta
+
+Testar crash real em subprocesso, revisão de invariantes e primeira execução da bancada Windows em ambiente autorizado.
+
+**Não homologado:** Não repara conteúdo parcial, não escreve ou remove na reconciliação e não prova autoria de remoção por ausência. Confirmação externa de parada, raiz exclusiva; Windows nativo e RPC de escrita pendentes.
