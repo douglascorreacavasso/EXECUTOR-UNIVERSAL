@@ -1,6 +1,6 @@
 # EXECUTOR UNIVERSAL — Motor de Execução Adaptativa
 
-**Versão candidata:** 0.1.0-d8.candidate.1 · 28/12/2026  
+**Versão candidata:** 0.1.0-d9.candidate.1 · 28/12/2026  
 **Direção:** Douglas Corrêa Cavasso  
 **Estado:** quinto piloto funcional em Linux, aprendizado especializado e processos separados; não homologado.
 
@@ -9,9 +9,9 @@ Executor Universal recebe uma ação tipada, verifica a autorização e a capaci
 - [Arquitetura e requisitos](documentos/ARQUITETURA.md)
 - [Roadmap e testes](documentos/PLANO-DE-DESENVOLVIMENTO.md)
 - [Integração entre os três programas](documentos/INTEGRACAO-TRIADE.md)
-- [Arquitetura e diagramas em Word](documentos/ARQUITETURA-D8.docx)
-- [Perfil de execução D8](contratos/PERFIL-D8.md)
-- [Evidência de testes D8](documentos/VERIFICACAO-D8.md)
+- [Arquitetura e diagramas em Word](documentos/ARQUITETURA-D9.docx)
+- [Perfil de execução D9](contratos/PERFIL-D9.md)
+- [Evidência de testes D9](documentos/VERIFICACAO-D9.md)
 - [Perfil de execução D4](contratos/PERFIL-D4.md)
 - [Evidência de testes D4](documentos/VERIFICACAO-D4.md)
 - [Perfil de execução D3](contratos/PERFIL-D3.md)
@@ -74,3 +74,11 @@ Sexta capacidade read-only files.word_count: separação por whitespace Unicode 
 Sétima capacidade read-only files.text_stats, núcleo de métricas portátil e preflight sintático de nomes Windows fail-closed.
 
 181 testes locais, candidato. [Word com desenhos](documentos/ARQUITETURA-D8.docx), [evidência](documentos/VERIFICACAO-D8.md), [perfil](contratos/PERFIL-D8.md). Sem homologação externa.
+
+## Piloto D9
+
+Sonda candidata Windows por handle relativo de raiz confiável, dupla observação, metadados e hash, isolada do catálogo de execução.
+
+53 testes próprios, 6 novos. Double de API: duas aberturas e fechamentos, leituras e métricas; recusa raiz divergente/reparse, filho reparse, múltiplos links, volume distinto, tamanho excessivo, alteração de metadados entre observações, mudança de identidade, nomes inseguros. NativeWindows recusa Linux; catálogo Windows não habilitado. Nenhum teste chamou a API Windows real.
+
+[Word D9](documentos/ARQUITETURA-D9.docx) · [Perfil D9](contratos/PERFIL-D9.md) · [Evidência D9](documentos/VERIFICACAO-D9.md). Candidato, não homologado.

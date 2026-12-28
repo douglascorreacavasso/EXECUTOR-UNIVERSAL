@@ -79,3 +79,9 @@ D8: módulo Windows read-only em ambiente de teste autorizado e provas de rejei�
 47 testes próprios, 6 novos. Métricas reais Unicode/CRLF, buffer vazio, NUL, inválido, tamanho excessivo, symlink e traversal; replay idempotente; núcleo reproduz métricas anteriores. Preflight recusa DOS, caminhos e colisões case-insensitive; nenhum acesso a Windows.
 
 D9: implementar I/O nativo Windows isolado em laboratório real, validar handles/raiz/reparse/hardlinks e provas; ampliar verificadores sem atribuir suporte antes do gate. [Evidências](VERIFICACAO-D8.md), [Word](ARQUITETURA-D8.docx).
+
+## Checkpoint D9
+
+53 testes próprios, 6 novos. Double de API: duas aberturas e fechamentos, leituras e métricas; recusa raiz divergente/reparse, filho reparse, múltiplos links, volume distinto, tamanho excessivo, alteração de metadados entre observações, mudança de identidade, nomes inseguros. NativeWindows recusa Linux; catálogo Windows não habilitado. Nenhum teste chamou a API Windows real.
+
+D10: executar ensaio nativo em Windows autorizado, revisar assinatura ABI/handling de erros e identidade do volume, concorrência e reparse na raiz/ancestrais; implementar binding de raiz, autorização por missão, recibos e integração do catálogo apenas após gate. [Evidências](VERIFICACAO-D9.md), [Word](ARQUITETURA-D9.docx).

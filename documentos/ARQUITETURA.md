@@ -375,3 +375,24 @@ flowchart TD
 ```
 
 [Word](ARQUITETURA-D8.docx), fontes [componentes](diagramas/D8-componentes.dot), [fluxograma](diagramas/D8-fluxo.dot) e [perfil](../contratos/PERFIL-D8.md).
+
+## D9 — mudanças de arquitetura
+
+Sonda candidata Windows por handle relativo de raiz confiável, dupla observação, metadados e hash, isolada do catálogo de execução.
+
+```mermaid
+flowchart TD
+ A[Handle raiz confiável + identidade] --> B{Nome e raiz válidos?}
+ B -->|Não| N[Recusar]
+ B -->|Sim| C[NtCreateFile relativo, somente leitura]
+ C --> D{Arquivo regular sem reparse/hardlink?}
+ D -->|Não| N
+ D -->|Sim| E[Ler até 1 MiB e verificar antes/depois]
+ E --> F[Reabrir e observar de novo]
+ F --> G{Identidades e resultados iguais?}
+ G -->|Não| N
+ G -->|Sim| H[Dados de sonda, não recibo]
+ H --> I[Gate Windows real pendente]
+```
+
+[Word](ARQUITETURA-D9.docx), fontes [componentes](diagramas/D9-componentes.dot), [fluxograma](diagramas/D9-fluxo.dot) e [perfil](../contratos/PERFIL-D9.md).

@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.1.0-d9.candidate.1 — 28/12/2026
+
+- Sonda candidata Windows por handle relativo de raiz confiável, dupla observação, metadados e hash, isolada do catálogo de execução.
+- 20 novos testes + 181 regressões: 201/201.
+- Word D9, fontes DOT e perfil D9 versionados; D8 preservado.
+
 ## 0.1.0-d8.candidate.1 — 28/12/2026
 
 - Sétima capacidade read-only files.text_stats, núcleo de métricas portátil e preflight sintático de nomes Windows fail-closed.

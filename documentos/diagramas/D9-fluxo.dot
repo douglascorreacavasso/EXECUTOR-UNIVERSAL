@@ -1,0 +1,16 @@
+digraph G {
+graph [bgcolor="white",rankdir=TB,pad="0.14",nodesep="0.24",ranksep="0.36",dpi=190];
+node [shape=box,style="rounded,filled",fillcolor="#EAF2F6",color="#647F8D",fontname="DejaVu Sans",fontsize=13,margin="0.13,0.08"];
+edge [color="#647F8D",fontname="DejaVu Sans",fontsize=10,arrowsize=0.65];
+A [label="Raiz confiável + identidade"];
+B [label="Nome / raiz válidos?",shape=diamond,fillcolor="#FFF1CE"];
+C [label="Abrir filho relativo, read-only"];
+D [label="Volume, atributos, links,\ntamanho válidos?",shape=diamond,fillcolor="#FFF1CE"];
+E [label="Ler e comparar metadados"];
+F [label="Reabrir, repetir observação"];
+G [label="Resultados e identidades iguais?",shape=diamond,fillcolor="#FFF1CE"];
+N [label="Recusar",fillcolor="#F7DFDF"];
+H [label="Dados de sonda, não recibo",fillcolor="#DDF2E5"];
+I [label="Gate Windows real pendente",style="rounded,dashed,filled",fillcolor="#F7DFDF"];
+A -> B; B -> C [label="sim"]; B -> N [label="não"]; C -> D; D -> E [label="sim"]; D -> N [label="não"]; E -> F -> G; G -> H [label="sim"]; G -> N [label="não"]; H -> I;
+}
