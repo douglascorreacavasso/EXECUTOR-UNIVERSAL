@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.1.0-d8.candidate.1 — 28/12/2026
+
+- Sétima capacidade read-only files.text_stats, núcleo de métricas portátil e preflight sintático de nomes Windows fail-closed.
+- 20 novos testes + 161 regressões: 181/181.
+- Word D8, fontes DOT e perfil D8 versionados; D7 preservado.
+
 ## 0.1.0-d7.candidate.1 — 28/12/2026
 
 - Sexta capacidade read-only files.word_count: separação por whitespace Unicode em UTF-8, comprovação por duas observações e recibos; plano de adaptação Windows ainda sem implementação homologada.

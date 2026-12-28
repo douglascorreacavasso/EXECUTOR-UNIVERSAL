@@ -353,3 +353,25 @@ flowchart TD
 ```
 
 [Word](ARQUITETURA-D7.docx), fontes [componentes](diagramas/D7-componentes.dot), [fluxograma](diagramas/D7-fluxo.dot) e [perfil](../contratos/PERFIL-D7.md).
+
+## D8 — mudanças de arquitetura
+
+Sétima capacidade read-only files.text_stats, núcleo de métricas portátil e preflight sintático de nomes Windows fail-closed.
+
+```mermaid
+flowchart TD
+ A[Comando tipado] --> B{Política e adaptador disponíveis?}
+ B -->|Não| N[Recusar]
+ B -->|Sim| C{Recibo existente?}
+ C -->|Sim| R[Consultar histórico]
+ C -->|Não| D[Leitura POSIX por descritor]
+ D --> E[Núcleo portátil de métricas]
+ E --> F{Duas observações iguais?}
+ F -->|Sim| G[Recibo de métricas e hash]
+ F -->|Não| H[Recibo de falha]
+ G --> T[Telemetria]
+ H --> T
+ W[Preflight Windows: somente sintaxe] -.-> N
+```
+
+[Word](ARQUITETURA-D8.docx), fontes [componentes](diagramas/D8-componentes.dot), [fluxograma](diagramas/D8-fluxo.dot) e [perfil](../contratos/PERFIL-D8.md).

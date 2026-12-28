@@ -1,0 +1,8 @@
+digraph G {
+graph [rankdir=TB,bgcolor="white",pad="0.13",nodesep="0.28",ranksep="0.32",fontname="DejaVu Sans"];
+node [shape=box,style="rounded,filled",fillcolor="#EAF2F5",color="#476675",fontname="DejaVu Sans",fontsize=12,margin="0.14,0.08"];
+edge [color="#476675",fontname="DejaVu Sans",fontsize=10,arrowsize=.7];
+
+  x[label="EXEGESE\ncomando tipado"]; p[label="Política local\nmissão e raiz",fillcolor="#FFF0D1"]; e[label="Executor\nverificação independente",fillcolor="#D9EFE0"]; a[label="POSIX 1.6.0\nI/O por descritor"]; m[label="text_metrics.py\nnúcleo portátil sem I/O"]; w[label="windows_preflight.py\nsó sintaxe, não I/O",fillcolor="#FFF0D1"]; f[label="Adaptador Windows\nhandles e gate futuros",style="rounded,dashed,filled"]; r[label="SQLite recibos\nidempotência",shape=cylinder]; t[label="SQLite telemetria",shape=cylinder]; i[label="ÍMPETO\nrecibo e evidência"];
+  x->e;p->e;e->a;a->m[label="buffer"];m->r[label="métricas"];a->r[label="outras ações"];r->t;r->i;w->f[style=dashed];e->f[style=dashed];f->m[style=dashed];
+}

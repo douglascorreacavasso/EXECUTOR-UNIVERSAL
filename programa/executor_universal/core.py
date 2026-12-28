@@ -8,8 +8,9 @@ import stat
 import time
 from pathlib import Path
 from .protocolo import canonical, digest, utc, validate
+from .text_metrics import measure_text
 
-CAPS = {"files.list", "files.sha256", "files.stat", "files.text_count", "files.line_count", "files.word_count"}
+CAPS = {"files.list", "files.sha256", "files.stat", "files.text_count", "files.line_count", "files.word_count", "files.text_stats"}
 MAX_FILE = 1024 * 1024
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}\Z")
 
@@ -180,7 +181,7 @@ class Executor:
                 check_time()
                 return {"path": i["path"], "bytes": before.st_size}
             h = hashlib.sha256()
-            buffer = bytearray() if cmd["capability"] in {"files.text_count","files.line_count","files.word_count"} else None
+            buffer = bytearray() if cmd["capability"] in {"files.text_count","files.line_count","files.word_count","files.text_stats"} else None
             size = 0
             while True:
                 check_time()
@@ -196,16 +197,9 @@ class Executor:
             if (before.st_size, before.st_mtime_ns, before.st_ctime_ns, before.st_ino) != (after.st_size, after.st_mtime_ns, after.st_ctime_ns, after.st_ino) or size != after.st_size:
                 raise ValueError("arquivo mudou durante leitura")
             if buffer is not None:
-                text = buffer.decode("utf-8", errors="strict")
-                if "\x00" in text:
-                    raise ValueError("arquivo não textual")
+                metrics=measure_text(buffer,cmd["capability"],i.get("needle"))
                 check_time()
-                if cmd["capability"]=="files.word_count":
-                    return {"path":i["path"],"words":len(text.split()),"bytes":size,"sha256":h.hexdigest()}
-                if cmd["capability"]=="files.line_count":
-                    return {"path":i["path"],"lines":text.count("\n")+int(bool(text) and not text.endswith("\n")),"bytes":size,"sha256":h.hexdigest()}
-                return {"path":i["path"], "matches":text.count(i["needle"]), "bytes":size,
-                        "sha256":h.hexdigest()}
+                return {"path":i["path"],**metrics,"bytes":size,"sha256":h.hexdigest()}
             return {"path": i["path"], "sha256": h.hexdigest(), "bytes": size}
         finally:
             os.close(fd)
@@ -250,7 +244,7 @@ class Executor:
             receipt = {
                 **{k: cmd[k] for k in ("schema_version", "mission_id", "task_id", "command_id", "scope")},
                 "receipt_id": "receipt-" + key, "command_sha256": request,
-                "adapter_id": "posix-readonly-d7", "adapter_version": "1.5.0",
+                "adapter_id": "posix-readonly-d8", "adapter_version": "1.6.0",
                 "status": status, "effect_status": effects, "verification": verification,
                 "result_summary": summary, "started_at": started, "ended_at": utc(), "fixture": False,
             }

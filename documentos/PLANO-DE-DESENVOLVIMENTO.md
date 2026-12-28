@@ -73,3 +73,9 @@ Próximo: adaptador Windows isolado em laboratório autorizado, validação de r
 41 testes próprios, 6 novos. Unicode, vazio, NUL, tamanho excessivo, symlink, traversal, escopo divergente, catálogo, idempotência, recusa simulada Windows. Arquivos temporários reais em Linux.
 
 D8: módulo Windows read-only em ambiente de teste autorizado e provas de rejeição de reparse points, identidade de raiz, concorrência e rollback; novas capacidades com verificadores próprios. [Evidências](VERIFICACAO-D7.md), [Word](ARQUITETURA-D7.docx).
+
+## Checkpoint D8
+
+47 testes próprios, 6 novos. Métricas reais Unicode/CRLF, buffer vazio, NUL, inválido, tamanho excessivo, symlink e traversal; replay idempotente; núcleo reproduz métricas anteriores. Preflight recusa DOS, caminhos e colisões case-insensitive; nenhum acesso a Windows.
+
+D9: implementar I/O nativo Windows isolado em laboratório real, validar handles/raiz/reparse/hardlinks e provas; ampliar verificadores sem atribuir suporte antes do gate. [Evidências](VERIFICACAO-D8.md), [Word](ARQUITETURA-D8.docx).

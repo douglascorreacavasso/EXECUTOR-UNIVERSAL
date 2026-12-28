@@ -1,6 +1,6 @@
 # EXECUTOR UNIVERSAL — Motor de Execução Adaptativa
 
-**Versão candidata:** 0.1.0-d7.candidate.1 · 28/12/2026  
+**Versão candidata:** 0.1.0-d8.candidate.1 · 28/12/2026  
 **Direção:** Douglas Corrêa Cavasso  
 **Estado:** quinto piloto funcional em Linux, aprendizado especializado e processos separados; não homologado.
 
@@ -9,9 +9,9 @@ Executor Universal recebe uma ação tipada, verifica a autorização e a capaci
 - [Arquitetura e requisitos](documentos/ARQUITETURA.md)
 - [Roadmap e testes](documentos/PLANO-DE-DESENVOLVIMENTO.md)
 - [Integração entre os três programas](documentos/INTEGRACAO-TRIADE.md)
-- [Arquitetura e diagramas em Word](documentos/ARQUITETURA-D7.docx)
-- [Perfil de execução D7](contratos/PERFIL-D7.md)
-- [Evidência de testes D7](documentos/VERIFICACAO-D7.md)
+- [Arquitetura e diagramas em Word](documentos/ARQUITETURA-D8.docx)
+- [Perfil de execução D8](contratos/PERFIL-D8.md)
+- [Evidência de testes D8](documentos/VERIFICACAO-D8.md)
 - [Perfil de execução D4](contratos/PERFIL-D4.md)
 - [Evidência de testes D4](documentos/VERIFICACAO-D4.md)
 - [Perfil de execução D3](contratos/PERFIL-D3.md)
@@ -68,3 +68,9 @@ Quinta capacidade read-only files.line_count: UTF-8 estrito, contagem LF, duas o
 Sexta capacidade read-only files.word_count: separação por whitespace Unicode em UTF-8, comprovação por duas observações e recibos; plano de adaptação Windows ainda sem implementação homologada.
 
 161 testes locais, candidato. [Word com desenhos](documentos/ARQUITETURA-D7.docx), [evidência](documentos/VERIFICACAO-D7.md), [perfil](contratos/PERFIL-D7.md). Sem homologação externa.
+
+## Piloto D8
+
+Sétima capacidade read-only files.text_stats, núcleo de métricas portátil e preflight sintático de nomes Windows fail-closed.
+
+181 testes locais, candidato. [Word com desenhos](documentos/ARQUITETURA-D8.docx), [evidência](documentos/VERIFICACAO-D8.md), [perfil](contratos/PERFIL-D8.md). Sem homologação externa.
