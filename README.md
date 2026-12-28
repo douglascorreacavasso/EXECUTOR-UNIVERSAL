@@ -1,6 +1,6 @@
 # EXECUTOR UNIVERSAL — Motor de Execução Adaptativa
 
-**Versão candidata:** 0.1.0-d5.candidate.1 · 28/12/2026  
+**Versão candidata:** 0.1.0-d6.candidate.1 · 28/12/2026  
 **Direção:** Douglas Corrêa Cavasso  
 **Estado:** quinto piloto funcional em Linux, aprendizado especializado e processos separados; não homologado.
 
@@ -9,9 +9,9 @@ Executor Universal recebe uma ação tipada, verifica a autorização e a capaci
 - [Arquitetura e requisitos](documentos/ARQUITETURA.md)
 - [Roadmap e testes](documentos/PLANO-DE-DESENVOLVIMENTO.md)
 - [Integração entre os três programas](documentos/INTEGRACAO-TRIADE.md)
-- [Arquitetura e diagramas em Word](documentos/ARQUITETURA-D5.docx)
-- [Perfil de execução D5](contratos/PERFIL-D5.md)
-- [Evidência de testes D5](documentos/VERIFICACAO-D5.md)
+- [Arquitetura e diagramas em Word](documentos/ARQUITETURA-D6.docx)
+- [Perfil de execução D6](contratos/PERFIL-D6.md)
+- [Evidência de testes D6](documentos/VERIFICACAO-D6.md)
 - [Perfil de execução D4](contratos/PERFIL-D4.md)
 - [Evidência de testes D4](documentos/VERIFICACAO-D4.md)
 - [Perfil de execução D3](contratos/PERFIL-D3.md)
@@ -56,3 +56,9 @@ Operações POSIX read-only D3 preservadas; sem adaptador Windows homologado, se
 Busca textual autorizada com literal vinculado à política, consulta de recibo do seed e telemetria operacional própria, com ranking descritivo das capacidades autorizadas por observações revalidadas; worker permite banco opcional.
 
 Ranking é recomendação, não substituição semântica nem alteração da política; não aumenta autorização nem instala adaptador. POSIX read-only; Windows não homologado.
+
+## Piloto D6
+
+Quinta capacidade read-only files.line_count: UTF-8 estrito, contagem LF, duas observações compatíveis e autorização independente da meta dinâmica de linhas.
+
+140 testes funcionais locais, candidato. [Arquitetura Word](documentos/ARQUITETURA-D6.docx), [evidências](documentos/VERIFICACAO-D6.md), [perfil](contratos/PERFIL-D6.md). Sem homologação Windows/BIM/CAIN real.

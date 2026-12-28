@@ -61,3 +61,9 @@ Operações POSIX read-only D3 preservadas; sem adaptador Windows homologado, se
 ## Checkpoint D5
 
 Ranking é recomendação, não substituição semântica nem alteração da política; não aumenta autorização nem instala adaptador. POSIX read-only; Windows não homologado. [Evidências](VERIFICACAO-D5.md). Próxima rodada: preparar conector de propostas real do portfólio, mais metas verificáveis, adaptador Windows em ambiente apropriado. Gate documental: documento de Word com diagramas desenhados e conferidos em cada versão de arquitetura, junto do README e Markdown técnico.
+
+## Checkpoint D6
+
+35 testes próprios, 5 novos. UTF-8/crlf, vazio, binário, path traversal, symlink, dependência/pertinência do candidato, replay e limite da onda. Operações em arquivos temporários reais de Linux.
+
+Próximo: adaptador Windows isolado em laboratório autorizado, validação de recursos e ampliação criteriosa de capacidades e efeitos; sem declarar Windows antes dos ensaios. [Provas](VERIFICACAO-D6.md). [Arquitetura Word](ARQUITETURA-D6.docx).

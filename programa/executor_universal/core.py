@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 from .protocolo import canonical, digest, utc, validate
 
-CAPS = {"files.list", "files.sha256", "files.stat", "files.text_count"}
+CAPS = {"files.list", "files.sha256", "files.stat", "files.text_count", "files.line_count"}
 MAX_FILE = 1024 * 1024
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}\Z")
 
@@ -30,7 +30,7 @@ class Executor:
         if not platform_profile()["available"]:
             raise RuntimeError("adaptador não homologado nesta plataforma")
         self.policy = json.loads(canonical(authorized_mission))
-        search=[c for c in self.policy["criteria"] if c["predicate_id"] in ("files.locate_sha256","files.locate_text")]
+        search=[c for c in self.policy["criteria"] if c["predicate_id"] in ("files.locate_sha256","files.locate_text","files.locate_lines")]
         self.search=None
         if search:
             a=search[0]["arguments"];pred=search[0]["predicate_id"]
@@ -41,6 +41,12 @@ class Executor:
                 if set(a)!={"sha256","max_candidates"} or not isinstance(a["sha256"],str) or not re.fullmatch("[a-f0-9]{64}",a["sha256"]):
                     raise PermissionError("digest inválido")
                 cap="files.sha256"
+            elif pred=="files.locate_lines":
+                if (set(a)!={"min_lines","max_candidates","wave_size"} or type(a["min_lines"]) is not int
+                    or not 1<=a["min_lines"]<=MAX_FILE or type(a["wave_size"]) is not int
+                    or not 1<=a["wave_size"]<=a["max_candidates"]):
+                    raise PermissionError("critério de linhas ou onda inválido")
+                cap="files.line_count"
             else:
                 if set(a)!={"needle","min_count","max_candidates"} or not valid_needle(a["needle"]) or type(a["min_count"]) is not int or not 1<=a["min_count"]<=1048576:
                     raise PermissionError("critério textual inválido")
@@ -174,7 +180,7 @@ class Executor:
                 check_time()
                 return {"path": i["path"], "bytes": before.st_size}
             h = hashlib.sha256()
-            buffer = bytearray() if cmd["capability"] == "files.text_count" else None
+            buffer = bytearray() if cmd["capability"] in {"files.text_count","files.line_count"} else None
             size = 0
             while True:
                 check_time()
@@ -194,6 +200,8 @@ class Executor:
                 if "\x00" in text:
                     raise ValueError("arquivo não textual")
                 check_time()
+                if cmd["capability"]=="files.line_count":
+                    return {"path":i["path"],"lines":text.count("\n")+int(bool(text) and not text.endswith("\n")),"bytes":size,"sha256":h.hexdigest()}
                 return {"path":i["path"], "matches":text.count(i["needle"]), "bytes":size,
                         "sha256":h.hexdigest()}
             return {"path": i["path"], "sha256": h.hexdigest(), "bytes": size}
@@ -240,7 +248,7 @@ class Executor:
             receipt = {
                 **{k: cmd[k] for k in ("schema_version", "mission_id", "task_id", "command_id", "scope")},
                 "receipt_id": "receipt-" + key, "command_sha256": request,
-                "adapter_id": "posix-readonly-d5", "adapter_version": "1.3.0",
+                "adapter_id": "posix-readonly-d6", "adapter_version": "1.4.0",
                 "status": status, "effect_status": effects, "verification": verification,
                 "result_summary": summary, "started_at": started, "ended_at": utc(), "fixture": False,
             }
