@@ -1,11 +1,15 @@
 # EXECUTOR UNIVERSAL — Motor de Execução Adaptativa
 
-**Versão candidata:** 0.1.0-d24.candidate.1 · 29/12/2026  
+**Versão candidata:** 0.1.0-d25.candidate.1 · 29/12/2026  
 **Direção:** Douglas Corrêa Cavasso  
-**Estado:** candidato D24, painéis desktop ligados aos motores; ensaio Windows aprovado, não homologado.
+**Estado:** candidato D25, entrega local do Gerente validada em bancada; não instalado ou homologado.
 
 Executor Universal recebe uma ação tipada, verifica a autorização e a capacidade disponível, seleciona o adaptador compatível, realiza a ação de forma controlada e devolve recibo verificável. Universal significa núcleo extensível e adaptável, não permissão ilimitada ou suporte imediato a todos os sistemas.
 
+- [Arquitetura D25 em Word](documentos/ARQUITETURA-D25.docx)
+- [Fluxo lógico D25](documentos/ARQUITETURA-LOGICA-D25.md)
+- [Verificação D25](documentos/VERIFICACAO-D25.md)
+- [Perfil D25](contratos/PERFIL-D25.md)
 - [Arquitetura D24 em Word](documentos/ARQUITETURA-D24.docx)
 - [Telas operacionais D24](documentos/TELAS-D24.md)
 - [Fluxo lógico D24](documentos/ARQUITETURA-LOGICA-D24.md)
