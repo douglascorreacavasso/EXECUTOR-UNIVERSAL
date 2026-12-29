@@ -38,7 +38,11 @@ def run_lab(*,approved=False):
                  depends_on=[] if n==1 else ["task-001"])
         commands.append(c)
     with tempfile.TemporaryDirectory(prefix="executor-d21-") as tmp:
-        p=Path(tmp);root=p/"root";root.mkdir();(root/"a.txt").write_bytes(raw);(root/"b.txt").write_bytes(b"outside grant")
+        p=Path(tmp);root=p/"root";root.mkdir()
+        # A bancada é dona da fixture: resolve o nome físico antes de conceder
+        # sua identidade; não relaxa a recusa de aliases no adaptador.
+        root=root.resolve(strict=True)
+        (root/"a.txt").write_bytes(raw);(root/"b.txt").write_bytes(b"outside grant")
         api=NativeWindows()
         # Somente esta fixture foi criada e autorizada pelo próprio operador do ensaio.
         handle,info=api.open_root(str(root));api.close(handle)
