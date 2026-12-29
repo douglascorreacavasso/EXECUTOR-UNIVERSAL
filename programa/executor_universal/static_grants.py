@@ -1,6 +1,7 @@
 """D10: autorização independente por critério estático, sem importar ÍMPETO/EXEGESE."""
 import re,json
 from .protocolo import canonical,validate
+from .goal_logic import goal_conflict
 
 LIMIT=1048576
 NAME=re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}\Z")
@@ -39,6 +40,10 @@ class StaticGrants:
             else:raise PermissionError("critério não suportado no perfil estático")
             if cap not in mission["allowed_capabilities"]:raise PermissionError("capacidade não autorizada")
             self._grants[f"task-{i:03d}"]=(cap,inputs,pred,a)
+
+        conflict=goal_conflict(self._mission["criteria"])
+        if conflict is not None:
+            raise PermissionError(f"critérios incompatíveis: {conflict[0]} e {conflict[1]}")
 
     def capabilities(self):return {x[0] for x in self._grants.values()}
 

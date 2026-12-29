@@ -1,5 +1,10 @@
 # Histórico
 
+## 0.1.0-d16.candidate.1 — 28/12/2026
+
+- Recusar política estática contraditória no adaptador estrito antes de abrir raiz/banco; manter autoridade e comprovação independentes.
+- 20 novos casos na tríade; sem nova capacidade, schema, banco ou tela. Word D16 com desenho e fontes DOT/Mermaid.
+
 ## 0.1.0-d15.candidate.1 — 28/12/2026
 
 - A idempotência já persistia resultados, mas replay e lookup retornavam o conteúdo salvo sem recomputar a prova completa; dependências aceitavam recibo de sucesso sem conferir seu hash. D15 revalida observação nova e recibo anterior, sem repetir execução para reparar um registro divergente.
