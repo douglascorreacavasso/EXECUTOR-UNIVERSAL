@@ -1,15 +1,18 @@
 # EXECUTOR UNIVERSAL — Motor de Execução Adaptativa
 
-**Versão candidata:** 0.1.0-d12.candidate.1 · 28/12/2026  
+**Versão candidata:** 0.1.0-d13.candidate.1 · 28/12/2026  
 **Direção:** Douglas Corrêa Cavasso  
-**Estado:** candidato D12 funcional em laboratório Linux, com aprendizado especializado e processos separados; não homologado.
+**Estado:** candidato D13 funcional em laboratório Linux, com aprendizado especializado e processos separados; não homologado.
 
 Executor Universal recebe uma ação tipada, verifica a autorização e a capacidade disponível, seleciona o adaptador compatível, realiza a ação de forma controlada e devolve recibo verificável. Universal significa núcleo extensível e adaptável, não permissão ilimitada ou suporte imediato a todos os sistemas.
 
 - [Arquitetura e requisitos](documentos/ARQUITETURA.md)
 - [Roadmap e testes](documentos/PLANO-DE-DESENVOLVIMENTO.md)
 - [Integração entre os três programas](documentos/INTEGRACAO-TRIADE.md)
-- [Arquitetura e diagramas em Word D12](documentos/ARQUITETURA-D12.docx)
+- [Arquitetura e diagramas em Word D13](documentos/ARQUITETURA-D13.docx)
+- [Perfil D13](contratos/PERFIL-D13.md)
+- [Evidências D13](documentos/VERIFICACAO-D13.md)
+- [Arquitetura D12 (histórico)](documentos/ARQUITETURA-D12.docx)
 - [Perfil D12](contratos/PERFIL-D12.md)
 - [Evidências D12](documentos/VERIFICACAO-D12.md)
 - [Arquitetura D11 (histórico)](documentos/ARQUITETURA-D11.docx)
@@ -112,3 +115,13 @@ O Executor preserva a identidade do artefato criado antes de gravar seus bytes. 
 79 testes locais, dez novos: oito de reconciliação POSIX e dois gates da bancada Windows. Falhas reais injetadas em escrita, fsync e unlink; identidade desconhecida, parcial ou substituída não foi adotada. O ensaio Windows recusou execução no Linux. 269 testes unitários e de integração aprovados (70 EXEGESE, 79 Executor, 120 ÍMPETO); 23 novos e 246 regressões. Três verificações D0 adicionais de formato. Laboratório Linux/POSIX, sem CI remota.
 
 **Limites:** Não repara conteúdo parcial, não escreve ou remove na reconciliação e não prova autoria de remoção por ausência. Confirmação externa de parada, raiz exclusiva; Windows nativo e RPC de escrita pendentes.
+
+## D13 — Rollback em grupo com prévia e interrupções reais
+
+O Executor permite planejar a reversão de até 16 artefatos próprios. A prévia vinculada à missão e ordem bloqueia todos os itens se qualquer um estiver divergente. Após aprovação, o rollback é sequencial e revalidado a cada item.
+
+87 testes locais, oito novos. Cinco testes de lote; três subprocessos encerrados abruptamente: criação completa recuperável, um byte parcial preservado, reversão após unlink reconciliada. Testes POSIX reais em raízes temporárias.
+
+289 testes unitários e integrados aprovados (76 EXEGESE, 87 Executor, 126 ÍMPETO); 20 novos e 269 regressões. Três verificações D0 adicionais de formato. Laboratório Linux/POSIX, sem CI remota.
+
+**Limites:** Rollback de grupo não é atômico; itens anteriores podem já ter sido removidos. Confirmação de parada externa e raiz privada exclusiva. Não protege de processo hostil do mesmo UID. Sem Windows nativo ou RPC de escrita.

@@ -156,3 +156,11 @@ O Executor preserva a identidade do artefato criado antes de gravar seus bytes. 
 Observação verifica se o artefato está ausente, não comprovado, divergente ou íntegro. Com aprovação e confirmação de parada, atualiza apenas o journal: created se verificado, abandoned ou rolled_back se ausente. Divergências permanecem bloqueadas.
 
 Gerente/BIM autoriza missão e regra; ÍMPETO mantém sessão, EXEGESE interpreta ou resolve referência, Executor executa capacidades concedidas. A escrita/reconciliação D12 é laboratório isolado e não constitui rota RPC; CAIN não eleva autorização. [Perfil comum](../contratos/PERFIL-D12.md).
+
+## D13 — fronteiras
+
+O Executor permite planejar a reversão de até 16 artefatos próprios. A prévia vinculada à missão e ordem bloqueia todos os itens se qualquer um estiver divergente. Após aprovação, o rollback é sequencial e revalidado a cada item.
+
+A prévia verifica todos os artefatos e gera hash. O operador aprova a sequência exata; a execução recompõe o plano e revalida cada objeto. Se houver falha, interrompe a sequência e registra os resultados já concluídos e pendentes.
+
+Gerente/BIM autoriza; ÍMPETO supervisiona; EXEGESE compara provas; Executor usa leitura existente e laboratório isolado. O novo rollback em grupo não integra RPC. O CAIN continua consultivo, sem ampliar autorização. [Perfil D13](../contratos/PERFIL-D13.md).

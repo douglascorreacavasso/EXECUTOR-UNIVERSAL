@@ -203,3 +203,46 @@ class SandboxArtifacts:
                 return {"journal":row,"observation":status,"reconciled":False}
             self.db.execute("UPDATE artifacts SET state=?,reason=? WHERE task=?",(state,reason,task))
         return {"journal":self.report(task),"observation":status,"reconciled":True}
+
+    def preview_rollback(self,tasks):
+        """D13: plano de rollback em grupo, sem efeitos; ordem explícita e hash."""
+        if (type(tasks) is not list or not 1<=len(tasks)<=16 or not all(isinstance(t,str) for t in tasks)
+            or len(set(tasks))!=len(tasks)):
+            raise ValueError("lista de tarefas inválida")
+        rows=[]
+        for t in tasks:
+            a=self._grant(t);row=self.report(t)
+            if row is None:
+                rows.append({"task_id":t,"name":a["name"],"state":"unrecorded","observation":"unproven","eligible":False})
+                continue
+            obs=self.inspect_recovery(t);row=obs["journal"];status=obs["observation"]
+            eligible=(row["state"]=="created" and status=="verified") or (row["state"]=="rolled_back" and status=="absent")
+            rows.append({"task_id":t,"name":a["name"],"state":row["state"],"observation":status,
+                         "sha256":row["sha256"],"bytes":row["bytes"],"device":row["device"],"inode":row["inode"],"eligible":eligible})
+        binding=self.db.execute("SELECT value FROM sandbox_binding WHERE id=1").fetchone()[0]
+        return {"tasks":rows,"ready":all(r["eligible"] for r in rows),
+                "plan_sha256":digest([binding,rows]),"atomic":False}
+
+    def rollback_batch(self,tasks,plan_sha256,*,approved=False):
+        """Rollback sequencial; revalida plano e cada item, para na primeira divergência.
+        Sem atomicidade multi-arquivo, sem retry automático. Raiz exclusiva D11/D12.
+        """
+        if approved is not True:raise PermissionError("rollback em grupo exige aprovação")
+        plan=self.preview_rollback(tasks)
+        if plan["ready"] is not True or plan["plan_sha256"]!=plan_sha256:
+            raise PermissionError("prévia incompleta ou desatualizada")
+        completed=[]
+        for item in plan["tasks"]:
+            task=item["task_id"]
+            try:
+                current=self.preview_rollback([task])["tasks"][0]
+                if current!=item or current["eligible"] is not True:
+                    raise PermissionError("item mudou após prévia")
+                row=self.rollback(task,approved=True)
+                if row["state"]!="rolled_back" or self.inspect_recovery(task)["observation"]!="absent":
+                    raise PermissionError("pós-condição não verificada")
+                completed.append(task)
+            except (OSError,PermissionError,ValueError,sqlite3.Error):
+                return {"status":"partial","completed":completed,"failed":task,
+                        "remaining":tasks[len(completed)+1:],"atomic":False}
+        return {"status":"completed","completed":completed,"failed":None,"remaining":[],"atomic":False}

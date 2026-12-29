@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.1.0-d13.candidate.1 — 28/12/2026
+
+- O Executor permite planejar a reversão de até 16 artefatos próprios. A prévia vinculada à missão e ordem bloqueia todos os itens se qualquer um estiver divergente. Após aprovação, o rollback é sequencial e revalidado a cada item.
+- 20 novos testes + 269 regressões: 289/289.
+- Word D13, desenhos DOT e Mermaid, perfil e evidências; D12 preservado.
+
 ## 0.1.0-d12.candidate.1 — 28/12/2026
 
 - O Executor preserva a identidade do artefato criado antes de gravar seus bytes. Em caso de interrupção, um operador autorizado pode reconciliar o journal sem reexecutar a criação ou eliminar arquivos automaticamente.

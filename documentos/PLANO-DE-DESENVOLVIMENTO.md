@@ -115,3 +115,15 @@ Reconciliação explícita de estados incertos, verificação de pós-condiçõe
 Testar crash real em subprocesso, revisão de invariantes e primeira execução da bancada Windows em ambiente autorizado.
 
 **Não homologado:** Não repara conteúdo parcial, não escreve ou remove na reconciliação e não prova autoria de remoção por ausência. Confirmação externa de parada, raiz exclusiva; Windows nativo e RPC de escrita pendentes.
+
+## D13 concluída no candidato
+
+87 testes locais, oito novos. Cinco testes de lote; três subprocessos encerrados abruptamente: criação completa recuperável, um byte parcial preservado, reversão após unlink reconciliada. Testes POSIX reais em raízes temporárias.
+
+289 testes unitários e integrados aprovados (76 EXEGESE, 87 Executor, 126 ÍMPETO); 20 novos e 269 regressões. Três verificações D0 adicionais de formato. Laboratório Linux/POSIX, sem CI remota.
+
+### D14 proposta
+
+Journal de lote durável com progresso, validação de degradação e bancada Windows nativa sob autorização.
+
+**Limites:** Rollback de grupo não é atômico; itens anteriores podem já ter sido removidos. Confirmação de parada externa e raiz privada exclusiva. Não protege de processo hostil do mesmo UID. Sem Windows nativo ou RPC de escrita.

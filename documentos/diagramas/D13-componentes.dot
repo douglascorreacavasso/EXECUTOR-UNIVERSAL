@@ -1,0 +1,4 @@
+digraph D13 { graph [bgcolor="white",rankdir=TB,pad=0.14,nodesep=0.27,ranksep=0.32,dpi=170]; node [shape=box,style="rounded,filled",fillcolor="#EAF2F6",color="#647F8D",fontname="DejaVu Sans",fontsize=13]; edge [color="#647F8D",fontname="DejaVu Sans",fontsize=10]; a[label="Operador / lista explícita"]; b[label="Prévia de rollback
+validar todos + gerar hash"]; c[label="Journal de artefatos",shape=cylinder]; d[label="Aprovação do plano exato",fillcolor="#DDF2E5"]; e[label="Rollback sequencial
+revalidação por item"]; f[label="Sandbox POSIX privada"]; g[label="completed / partial
+sem atomicidade"]; a->b; b->c; b->d; d->e; e->c[dir=both]; e->f; f->g;}

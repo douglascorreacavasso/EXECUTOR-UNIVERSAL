@@ -452,3 +452,32 @@ flowchart TD
  E --> G
  F --> G
 ```
+
+## D13 — Rollback em grupo com prévia e interrupções reais
+
+O Executor permite planejar a reversão de até 16 artefatos próprios. A prévia vinculada à missão e ordem bloqueia todos os itens se qualquer um estiver divergente. Após aprovação, o rollback é sequencial e revalidado a cada item.
+
+A prévia verifica todos os artefatos e gera hash. O operador aprova a sequência exata; a execução recompõe o plano e revalida cada objeto. Se houver falha, interrompe a sequência e registra os resultados já concluídos e pendentes.
+
+Journal D11/D12 preserva device/inode, hash e estados de cada artefato. Saída partial informa progresso; não é transação multi-arquivo. Após falha, reconciliação D12 autorizada e nova prévia, sem reexecução automática.
+
+**Limites:** Rollback de grupo não é atômico; itens anteriores podem já ter sido removidos. Confirmação de parada externa e raiz privada exclusiva. Não protege de processo hostil do mesmo UID. Sem Windows nativo ou RPC de escrita.
+
+[Word D13 com diagramas](ARQUITETURA-D13.docx) · [Componentes DOT](diagramas/D13-componentes.dot) · [Fluxograma DOT](diagramas/D13-fluxo.dot) · [Perfil](../contratos/PERFIL-D13.md)
+
+```mermaid
+flowchart TD
+ A[Lista ordenada] --> B{Prévia elegível?}
+ B -->|não| C[Recusar]
+ B -->|sim| D[Aprovar plano]
+ D --> K{Hash e prévia ainda válidos?}
+ K -->|não| C
+ K -->|sim| E{Item ainda válido?}
+ E -->|não| F[Parar partial]
+ E -->|sim| G[Rollback e verificar ausência]
+ G --> H{Falha?}
+ H -->|sim| F
+ H -->|não| I{Restam itens?}
+ I -->|sim| E
+ I -->|não| J[completed]
+```
