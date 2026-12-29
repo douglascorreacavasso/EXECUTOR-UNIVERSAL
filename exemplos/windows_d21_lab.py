@@ -3,6 +3,7 @@ Passar não equivale à homologação de produção, instalação ou integraçã
 """
 import argparse,copy,hashlib,json,os,subprocess,sys,tempfile
 from pathlib import Path
+from contextlib import closing
 
 BASE=Path(__file__).resolve().parents[1]
 BOOT="import runpy,sys; p,m=sys.argv[1:3]; sys.path.insert(0,p); sys.argv=[m]+sys.argv[3:]; runpy.run_module(m,run_name='__main__')"
@@ -81,7 +82,10 @@ def run_lab(*,approved=False):
         config["windows_candidate"]["root_identity"][1]^=1;write();deny("catalog",{})
         config["windows_candidate"]["root_identity"]=list(info.identity);write()
         # O teste de segurança da sonda D9 é mantido como passo separado.
-        with sqlite3.connect(db) as conn:assert conn.execute("SELECT count(*) FROM receipts").fetchone()[0]==len(commands)
+        # O context manager de sqlite3 confirma/reverte, mas não fecha.
+        # Encerrar o handle antes de TemporaryDirectory remover o banco.
+        with closing(sqlite3.connect(db)) as conn:
+            assert conn.execute("SELECT count(*) FROM receipts").fetchone()[0]==len(commands)
         assert (root/"a.txt").read_bytes()==raw and (root/"b.txt").read_bytes()==b"outside grant"
         return {"executed":True,"platform":"Windows","criteria":len(commands),"capabilities":len(m["allowed_capabilities"]),
                 "receipts":len(commands),"hardlink_refused":True,"replay_unchanged":True,"root_mismatch_denied":True,"homologated":False}
