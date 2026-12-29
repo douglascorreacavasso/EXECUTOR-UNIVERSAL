@@ -167,6 +167,10 @@ class Executor:
                     or cap not in self.catalog() or v["verifier"]!=cap+".receipt"
                     or not proof_hash_valid(r,e)):
                     continue
+                # No perfil estático, a política local conhece os inputs e o
+                # critério do predecessor, mesmo sem reconstituir seu comando.
+                if self.grants is not None and not self.grants.verified_predecessor(r["task_id"],cap,e):
+                    continue
                 # O banco anterior guarda o digest do comando, não seus inputs.
                 # Validar o que a prova permite sem reconstruir uma autorização.
                 if cap=="files.list":

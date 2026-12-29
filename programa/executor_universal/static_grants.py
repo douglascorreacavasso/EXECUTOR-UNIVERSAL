@@ -2,6 +2,7 @@
 import re,json
 from .protocolo import canonical,validate
 from .goal_logic import goal_conflict
+from .proof import observation_valid
 
 LIMIT=1048576
 NAME=re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}\Z")
@@ -63,7 +64,18 @@ class StaticGrants:
         return g
 
     def criterion_met(self,cmd,e):
-        cap,inputs,pred,a=self.check(cmd)
+        return self._criterion_met(self.check(cmd),e)
+
+    def verified_predecessor(self,task_id,capability,evidence):
+        """Revalidar observação e critério pela política independente persistida."""
+        grant=self._grants.get(task_id)
+        return (grant is not None and grant[0]==capability
+                and observation_valid({"capability":capability,"inputs":grant[1]},evidence)
+                and self._criterion_met(grant,evidence))
+
+    @staticmethod
+    def _criterion_met(grant,e):
+        cap,inputs,pred,a=grant
         if type(e) is not dict:return False
         if cap=="files.list":
             xs=e.get("entries")

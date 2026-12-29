@@ -1,5 +1,10 @@
 # Histórico
 
+## 0.1.0-d20.candidate.1 — 29/12/2026
+
+- Um predecessor só pode liberar a tarefa seguinte se sua evidência cumprir a política estática local. O hash coerente de um recibo não basta quando o caminho, o valor ou o limite físico da observação diverge do critério autorizado.
+- 116/116 testes (111 anteriores + 5 novos); 4/5 casos novos não passavam na D19. 397/397 testes locais (384 anteriores + 13 novos); dez dos treze casos falhavam na D19. Três verificações D0 de formato também aprovadas. Word D20 com desenho e matriz; sem expansão de escopo.
+
 ## 0.1.0-d19.candidate.1 — 29/12/2026
 
 - Proteger journal, replay, predecessor e telemetria com a prova comum; não persistir cronologia invertida nem contabilizar incerteza como falha.
