@@ -13,7 +13,7 @@ class WindowsExecutor(Executor):
     _adapter_id="windows-readonly-d21-candidate"
     _adapter_version="0.1.0"
 
-    def __init__(self,db_path,root,mission,*,root_identity,approved=False):
+    def __init__(self,db_path,root,mission,*,root_identity,approved=False,read_only=False):
         if approved is not True:raise PermissionError("candidato Windows exige autorização local")
         self._check_platform()
         if (type(root_identity) is not list or len(root_identity)!=2
@@ -28,7 +28,7 @@ class WindowsExecutor(Executor):
             if not safe_basename(c["arguments"].get("path")):
                 raise PermissionError("nome fora do candidato Windows")
         self._native=NativeWindows()
-        super().__init__(db_path,root,mission,strict_static=True)
+        super().__init__(db_path,root,mission,strict_static=True,read_only=read_only)
 
     def _check_platform(self):
         if os.name!="nt":raise RuntimeError("Windows nativo necessário")

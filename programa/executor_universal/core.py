@@ -48,12 +48,13 @@ class Executor:
     def _close_root(self):
         os.close(self.rootfd)
 
-    def __init__(self, db_path, root, authorized_mission, *, strict_static=False):
+    def __init__(self, db_path, root, authorized_mission, *, strict_static=False, read_only=False):
         # A configuração local confiável é independente da mensagem EXEGESE.
         validate("mission", authorized_mission)
         self._check_platform()
         self.policy = json.loads(canonical(authorized_mission))
-        if type(strict_static) is not bool:raise ValueError("perfil inválido")
+        if type(strict_static) is not bool or type(read_only) is not bool:raise ValueError("perfil inválido")
+        self.read_only=read_only
         from .static_grants import StaticGrants
         self.grants=StaticGrants(self.policy) if strict_static else None
         search=[c for c in self.policy["criteria"] if c["predicate_id"] in ("files.locate_sha256","files.locate_text","files.locate_lines")]
@@ -83,13 +84,22 @@ class Executor:
         binding = digest([self.policy,*self._open_root(root,strict_static)])
         self.db = None
         try:
-            self.db = sqlite3.connect(db_path)
-            self.db.execute("CREATE TABLE IF NOT EXISTS receipts (id TEXT PRIMARY KEY, request TEXT NOT NULL, receipt TEXT NOT NULL, evidence TEXT)")
-            self.db.execute("CREATE TABLE IF NOT EXISTS binding (id INTEGER PRIMARY KEY CHECK(id=1), config TEXT NOT NULL)")
-            with self.db:
-                self.db.execute("INSERT OR IGNORE INTO binding VALUES(1,?)", (binding,))
-                if self.db.execute("SELECT config FROM binding WHERE id=1").fetchone()[0] != binding:
+            if read_only:
+                path=Path(db_path).resolve(strict=True)
+                self.db=sqlite3.connect(path.as_uri()+"?mode=ro",uri=True,timeout=2)
+                # Observador não cria journal nem vínculo e não registra telemetria.
+                row=self.db.execute("SELECT config FROM binding WHERE id=1").fetchone()
+                if row is None or row[0]!=binding:
                     raise PermissionError("banco vinculado a outra missão ou raiz")
+                self.db.execute("SELECT id FROM receipts LIMIT 0")
+            else:
+                self.db = sqlite3.connect(db_path)
+                self.db.execute("CREATE TABLE IF NOT EXISTS receipts (id TEXT PRIMARY KEY, request TEXT NOT NULL, receipt TEXT NOT NULL, evidence TEXT)")
+                self.db.execute("CREATE TABLE IF NOT EXISTS binding (id INTEGER PRIMARY KEY CHECK(id=1), config TEXT NOT NULL)")
+                with self.db:
+                    self.db.execute("INSERT OR IGNORE INTO binding VALUES(1,?)", (binding,))
+                    if self.db.execute("SELECT config FROM binding WHERE id=1").fetchone()[0] != binding:
+                        raise PermissionError("banco vinculado a outra missão ou raiz")
         except BaseException:
             try:
                 if self.db is not None:self.db.close()
@@ -300,6 +310,7 @@ class Executor:
         return second
 
     def execute(self, cmd):
+        if self.read_only:raise PermissionError("observador não executa")
         validate("command", cmd)
         self._check(cmd)  # antes inclusive da leitura de recibos
         key = digest([cmd["scope"], cmd["mission_id"], cmd["idempotency_key"]])
