@@ -1,0 +1,276 @@
+{
+  "name": "EXECUTOR UNIVERSAL",
+  "role": "Execução adaptativa e verificação",
+  "accent": "#62dfb1",
+  "screens": [
+    {
+      "name": "Ambiente e capacidades",
+      "purpose": "Inspecionar a plataforma e o catálogo efetivamente disponível antes de permitir despacho.",
+      "metrics": [
+        [
+          "Plataforma",
+          "POSIX / Linux"
+        ],
+        [
+          "Capacidades",
+          "7 read-only"
+        ],
+        [
+          "Windows",
+          "Não homologado"
+        ]
+      ],
+      "left": [
+        "Catálogo autorizado",
+        [
+          [
+            "files.list",
+            "Disponível",
+            "1.0.0 · leitura"
+          ],
+          [
+            "files.line_count",
+            "Disponível",
+            "1.0.0 · leitura"
+          ],
+          [
+            "files.sha256",
+            "Disponível",
+            "1.0.0 · leitura"
+          ],
+          [
+            "4 outras capacidades",
+            "Disponível",
+            "stat, text_count, word_count, text_stats"
+          ]
+        ]
+      ],
+      "right": [
+        "Ambiente",
+        [
+          [
+            "Adaptador",
+            "posix-readonly"
+          ],
+          [
+            "Raiz",
+            "lab-demo (vinculada)"
+          ],
+          [
+            "Windows",
+            "Sonda isolada"
+          ],
+          [
+            "Plataforma nova",
+            "Sem suporte anunciado"
+          ]
+        ]
+      ],
+      "actions": [
+        "Consultar catálogo",
+        "Ver perfil"
+      ],
+      "source": "platform_profile, catalog, binding; sondas Windows",
+      "coverage": "Ambientes, catálogo, adaptadores, recursos/compatibilidade",
+      "states": "Sem adaptador: indisponível; não listar Windows como disponível; mostrar catálogo filtrado."
+    },
+    {
+      "name": "Execuções e sandbox",
+      "purpose": "Inspecionar entradas e execução read-only; separar sandbox autorizado do RPC.",
+      "metrics": [
+        [
+          "Comando",
+          "T3"
+        ],
+        [
+          "Efeito",
+          "read_only"
+        ],
+        [
+          "Sandbox",
+          "Separado"
+        ]
+      ],
+      "left": [
+        "Fila e validação",
+        [
+          [
+            "T1 · Listar",
+            "Verificado",
+            "Raiz lab-demo"
+          ],
+          [
+            "T2 · Contar a.txt",
+            "Verificado",
+            "4 linhas"
+          ],
+          [
+            "T3 · Contar b.txt",
+            "Em andamento",
+            "Dependência T1 comprovada"
+          ]
+        ]
+      ],
+      "right": [
+        "Detalhe do comando",
+        [
+          [
+            "Política",
+            "Escopo confirmado"
+          ],
+          [
+            "Idempotência",
+            "Chave canônica"
+          ],
+          [
+            "Verificador",
+            "files.line_count.receipt"
+          ],
+          [
+            "Sandbox",
+            "Abrir modo local separado"
+          ]
+        ]
+      ],
+      "actions": [
+        "Ver pré-condições",
+        "Ver recibo"
+      ],
+      "source": "Executor._check, _dependencies, execute; sandbox_artifacts API separada",
+      "coverage": "Fila, execução, laboratório de adaptador e sandbox local",
+      "states": "Sem política: recusar; sandbox não aparece como capacidade RPC; prazo excedido: falha/incerteza."
+    },
+    {
+      "name": "Recibos e recuperação",
+      "purpose": "Conferir recebimento, evidência, idempotência, histórico e reversão separada.",
+      "metrics": [
+        [
+          "Recibos",
+          "2 verificados"
+        ],
+        [
+          "Chave",
+          "Sem colisão"
+        ],
+        [
+          "Recuperação",
+          "Sob revisão"
+        ]
+      ],
+      "left": [
+        "Histórico de recibos",
+        [
+          [
+            "R1 · files.list",
+            "Verificado",
+            "3 nomes observados"
+          ],
+          [
+            "R2 · files.line_count",
+            "Verificado",
+            "4 linhas observadas"
+          ],
+          [
+            "R3 · sandbox",
+            "Incerto",
+            "Exemplo separado de RPC"
+          ]
+        ]
+      ],
+      "right": [
+        "Prova e recuperação",
+        [
+          [
+            "R3",
+            "Sandbox local"
+          ],
+          [
+            "Efeito",
+            "Não comprovado"
+          ],
+          [
+            "Reconciliar",
+            "Obrigatório confirmar parada"
+          ],
+          [
+            "Rollback",
+            "Prévia + autorização"
+          ]
+        ]
+      ],
+      "actions": [
+        "Abrir evidência",
+        "Revisar recuperação"
+      ],
+      "source": "receipts/lookup, OperationalExecutor, sandbox_artifacts",
+      "coverage": "Recibos, auditoria, experiência, revisão e recuperação",
+      "states": "Sem prova: incerto; divergência de hash impede rollback; exigir confirmação de parada."
+    },
+    {
+      "name": "Política e adaptadores",
+      "purpose": "Painel lateral: inspecionar política, raiz, limites e compatibilidade.",
+      "metrics": [
+        [
+          "Política",
+          "Lab read-only"
+        ],
+        [
+          "Raiz",
+          "Vinculada"
+        ],
+        [
+          "Grants",
+          "Conforme missão"
+        ]
+      ],
+      "left": [
+        "Contexto mantido",
+        [
+          [
+            "POSIX",
+            "Disponível",
+            "D13 laboratório"
+          ],
+          [
+            "Windows",
+            "Não homologado",
+            "Sonda independente"
+          ],
+          [
+            "Sandbox",
+            "Local separado",
+            "Sem escrita RPC"
+          ]
+        ]
+      ],
+      "right": [
+        "Configuração e revisão",
+        [
+          [
+            "Raiz",
+            "Escopo autorizado"
+          ],
+          [
+            "Limite de arquivo",
+            "1 MiB em read-only"
+          ],
+          [
+            "Permissões",
+            "Não ampliar por inferência"
+          ],
+          [
+            "Alteração",
+            "Revisão explícita"
+          ]
+        ]
+      ],
+      "actions": [
+        "Cancelar",
+        "Revisar política"
+      ],
+      "source": "core binding e static_grants, sandbox_artifacts e sondas",
+      "coverage": "Configuração, revisão, recursos e laboratório",
+      "states": "Raiz alterada exige novo vínculo autorizado; não transformar confirmação visual em credencial."
+    }
+  ]
+}

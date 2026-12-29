@@ -1,0 +1,19 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad="0.18", nodesep="0.40", ranksep="0.42", fontname="DejaVu Sans"];
+node [shape=box, style="rounded,filled", fillcolor="#edf4f8", color="#384d60", penwidth=1.3,fontname="DejaVu Sans",fontsize=14,margin="0.18,0.12"];
+edge [color="#395266", fontname="DejaVu Sans",fontsize=10, arrowsize=0.75];
+a [label="Comando tipado",shape=box];
+b [label="Política local + catálogo",shape=box];
+c [label="Motor de despacho\nidentidade / pré-condições",shape=box];
+d [label="Adaptador compatível\nPOSIX / outros sob validação",shape=box];
+e [label="Observação / verificação",shape=box];
+f [label="Recibo + journal local",shape=box];
+g [label="Sandbox separado\nautorização específica",shape=box];
+a -> b [label=""];
+b -> c [label=""];
+c -> d [label=""];
+d -> e [label=""];
+e -> f [label=""];
+f -> c [label="lookup"];
+g -> e [label="prova local"];
+}

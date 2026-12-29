@@ -1,0 +1,15 @@
+flowchart TB
+  a["prepared"]
+  b["created"]
+  c["rollback_pending"]
+  d["rolled_back"]
+  e["uncertain"]
+  f["blocked / abandoned"]
+  a -->|prova criação| b
+  a -->|interrupção| e
+  b -->|rollback aprovado| c
+  c -->|prova| d
+  c -->|interrupção| e
+  e -->|reconciliar criação| b
+  e -->|reconciliar rollback| d
+  e -->|conflito / abandono| f

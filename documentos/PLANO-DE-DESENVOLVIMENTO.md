@@ -127,3 +127,7 @@ Testar crash real em subprocesso, revisão de invariantes e primeira execução 
 Journal de lote durável com progresso, validação de degradação e bancada Windows nativa sob autorização.
 
 **Limites:** Rollback de grupo não é atômico; itens anteriores podem já ter sido removidos. Confirmação de parada externa e raiz privada exclusiva. Não protege de processo hostil do mesmo UID. Sem Windows nativo ou RPC de escrita.
+
+## D14-design.1 — prioridade de revisão documental
+
+Consultar [arquitetura lógica consolidada](ARQUITETURA-LOGICA-D14.md), [telas](TELAS-D14.md) e [Word com desenhos](ARQUITETURA-D14.docx). O plano de desenvolvimento neste ciclo é validar decisões, estados, limites e prova antes de ampliar funcionalidades. D13 continua o runtime candidato; nenhuma interface implementada nesta revisão.
