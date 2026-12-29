@@ -1,0 +1,17 @@
+flowchart TD
+  A[Contrato tipado do EXEGESE]
+  B{Escopo e capacidade válidos?}
+  N[Recusar sem efeito]
+  C{Recibo já persistido?}
+  D[Consultar journal]
+  E[Adaptador nativo somente leitura]
+  F[Persistir recibo e prova]
+  G[ÍMPETO verifica; BIM observa]
+  A --> B
+  B -- Não --> N
+  B -- Sim --> C
+  C -- Sim --> D
+  C -- Não --> E
+  E --> F
+  F --> G
+  D --> G

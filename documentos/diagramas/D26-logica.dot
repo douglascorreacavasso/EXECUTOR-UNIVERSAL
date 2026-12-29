@@ -1,0 +1,18 @@
+digraph G { graph [bgcolor="white",rankdir=TB,pad=0.12,nodesep=0.35,ranksep=0.27,dpi=165]; node [shape=box,style="rounded,filled",fillcolor="#EAF2FA",color="#315677",fontname="DejaVu Sans",fontsize=12,margin="0.14,0.09"]; edge [color="#315677",fontname="DejaVu Sans",fontsize=10,arrowsize=0.7];
+A [label="Contrato tipado\ndo EXEGESE"];
+B [label="Escopo e capacidade\nválidos?",shape=diamond,fillcolor="#FFF0CD"];
+N [label="Recusar sem efeito",fillcolor="#FBE7E7"];
+C [label="Recibo já\npersistido?",shape=diamond,fillcolor="#FFF0CD"];
+D [label="Consultar journal"];
+E [label="Adaptador nativo\nsomente leitura"];
+F [label="Persistir recibo\ne prova"];
+G [label="ÍMPETO verifica;\nBIM observa"];
+A -> B [label=""];
+B -> N [label="Não"];
+B -> C [label="Sim"];
+C -> D [label="Sim"];
+C -> E [label="Não"];
+E -> F [label=""];
+F -> G [label=""];
+D -> G [label=""];
+}
