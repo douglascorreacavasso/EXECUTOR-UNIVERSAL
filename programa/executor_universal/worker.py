@@ -24,7 +24,10 @@ def handle(req,config):
             entry=None if outcome is None else {"receipt":outcome[0],"evidence":outcome[1]}
             return response(req,"ok",{"entry":entry})
         finally: x.close()
-    except PermissionError: return response(req,"denied",{})
+    except PermissionError as exc:
+        # Recusa explícita da política (sem errno) não é falha do SO.
+        # Acesso a recurso local indisponível não prova ausência de efeito.
+        return response(req,"unavailable" if exc.errno is not None else "denied",{})
     except (ValueError,TypeError,KeyError): return response(req,"invalid",{})
     except Exception: return response(req,"unavailable",{})
 

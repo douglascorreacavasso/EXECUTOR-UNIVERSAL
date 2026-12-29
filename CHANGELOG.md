@@ -1,5 +1,10 @@
 # Histórico
 
+## 0.1.0-d17.candidate.1 — 28/12/2026
+
+- Diferenciar falha de acesso à infraestrutura de negação explícita, sem retornar ausência fictícia de recibo ou mudar a validação local.
+- 22 novos casos na tríade; sem nova capacidade, estado, schema, banco ou tela. Word D17 com desenhos e fontes DOT/Mermaid.
+
 ## 0.1.0-d16.candidate.1 — 28/12/2026
 
 - Recusar política estática contraditória no adaptador estrito antes de abrir raiz/banco; manter autoridade e comprovação independentes.
