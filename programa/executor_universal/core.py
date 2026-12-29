@@ -152,6 +152,7 @@ class Executor:
         if not cmd["depends_on"]:
             return
         completed={}
+        ambiguous=set()
         for key,request,body,stored in self.db.execute("SELECT id,request,receipt,evidence FROM receipts"):
             try:
                 r=json.loads(body)
@@ -179,11 +180,13 @@ class Executor:
                     inputs={"path":path,"needle":"x"}
                 if not observation_valid({"capability":cap,"inputs":inputs},e):
                     continue
+                if r["task_id"] in completed:
+                    ambiguous.add(r["task_id"])
                 completed[r["task_id"]]=(r,e)
             except Exception:
                 # Um recibo inválido nunca habilita uma dependência.
                 continue
-        if not set(cmd["depends_on"]).issubset(completed):
+        if ambiguous or not set(cmd["depends_on"]).issubset(completed):
             raise PermissionError("predecessor sem recibo local verificado")
         if self.search is not None and cmd["capability"]==self.search["capability"]:
             r,e=completed["task-001"]
@@ -196,12 +199,21 @@ class Executor:
         validate("command", cmd)
         self._check(cmd)
         key = digest([cmd["scope"], cmd["mission_id"], cmd["idempotency_key"]])
-        row = self.db.execute("SELECT request,receipt,evidence FROM receipts WHERE id=?", (key,)).fetchone()
-        if row is None:
-            return None
-        outcome = self._saved_outcome(cmd,key,row)
-        self._dependencies(cmd)
-        return outcome
+        # Consulta consistente: None somente se não existe recibo da
+        # tarefa, não apenas porque a chave solicitada é diferente.
+        self.db.execute("SAVEPOINT receipt_lookup")
+        try:
+            row = self.db.execute("SELECT request,receipt,evidence FROM receipts WHERE id=?", (key,)).fetchone()
+            count=sum(r["task_id"]==cmd["task_id"] for r in self._rows())
+            if count > 1 or (row is None and count):
+                raise ValueError("identidade de recibo da tarefa divergente")
+            if row is None:
+                return None
+            outcome = self._saved_outcome(cmd,key,row)
+            self._dependencies(cmd)
+            return outcome
+        finally:
+            self.db.execute("RELEASE receipt_lookup")
 
     def _observe(self, cmd, deadline):
         i = cmd["inputs"]
@@ -263,6 +275,8 @@ class Executor:
             self._dependencies(cmd)
             row = self.db.execute("SELECT request,receipt,evidence FROM receipts WHERE id=?", (key,)).fetchone()
             if row:
+                if sum(r["task_id"] == cmd["task_id"] for r in self._rows()) > 1:
+                    raise ValueError("identidade de recibo da tarefa divergente")
                 return self._saved_outcome(cmd,key,row)
             if any(r["task_id"] == cmd["task_id"] for r in self._rows()):
                 raise ValueError("tarefa já possui recibo sob outra chave")

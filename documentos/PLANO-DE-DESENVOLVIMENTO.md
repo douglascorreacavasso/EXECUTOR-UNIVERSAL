@@ -149,3 +149,9 @@ Recusar política estática contraditória no adaptador estrito antes de abrir r
 Diferenciar falha de acesso à infraestrutura de negação explícita, sem retornar ausência fictícia de recibo ou mudar a validação local.
 
 [Word com desenhos](ARQUITETURA-D17.docx), [arquitetura lógica](ARQUITETURA-LOGICA-D17.md), [evidência](VERIFICACAO-D17.md). Maquetes e arquitetura D14–D16 preservadas, sem extensão de capacidades.
+
+## D18 — prova persistida e consistência
+
+Não confundir ausência da chave com ausência de recibo da tarefa. Recusar identidade duplicada ou predecessor com mais de uma prova válida sem replay nem mudança de autorização.
+
+[Word com desenhos](ARQUITETURA-D18.docx), [arquitetura lógica](ARQUITETURA-LOGICA-D18.md), [evidência](VERIFICACAO-D18.md). Maquetes e arquitetura D14–D17 preservadas, sem extensão de capacidades.

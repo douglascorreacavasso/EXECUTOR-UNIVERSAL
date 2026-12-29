@@ -1,5 +1,10 @@
 # Histórico
 
+## 0.1.0-d18.candidate.1 — 28/12/2026
+
+- Não confundir ausência da chave com ausência de recibo da tarefa. Recusar identidade duplicada ou predecessor com mais de uma prova válida sem replay nem mudança de autorização.
+- 16 novos casos na tríade; sem nova capacidade, schema, banco ou tela. Word D18 com desenhos e fontes DOT/Mermaid.
+
 ## 0.1.0-d17.candidate.1 — 28/12/2026
 
 - Diferenciar falha de acesso à infraestrutura de negação explícita, sem retornar ausência fictícia de recibo ou mudar a validação local.
