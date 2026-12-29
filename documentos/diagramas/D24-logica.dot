@@ -1,0 +1,23 @@
+digraph D24 {
+graph [rankdir=TB,bgcolor="white",pad=.12,nodesep=.28,ranksep=.33];
+node [shape=box,style="rounded,filled",fillcolor="#e9f2fb",color="#526b83",fontname="DejaVu Sans",fontsize=12,margin=".12,.08"];
+edge [color="#526b83",fontname="DejaVu Sans",fontsize=10,arrowsize=.7];
+a [label="Configuração local\nmissão, raiz, perfil" ];
+b [label="Abrir adaptador nativo\nread_only=True" ];
+c [label="Vínculo existente válido?" , shape=diamond,style=filled,fillcolor="#fff1c9"];
+d [label="Consultar catálogo" ];
+e [label="Comando JSON emitido" ];
+f [label="lookup do núcleo\nescopo + idempotência" ];
+g [label="Resposta correlacionada?" , shape=diamond,style=filled,fillcolor="#fff1c9"];
+h [label="Exibir estado, prova ou ausência" ];
+i [label="Recusa / erro\nsem executar" , fillcolor="#fde5e2"];
+a -> b [label=""];
+b -> c [label=""];
+c -> d [label="Sim"];
+c -> i [label="Não"];
+d -> e [label=""];
+e -> f [label=""];
+f -> g [label=""];
+g -> h [label="Sim"];
+g -> i [label="Não"];
+}

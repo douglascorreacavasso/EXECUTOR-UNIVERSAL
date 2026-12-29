@@ -1,0 +1,13 @@
+flowchart TD
+R["Executor Universal — janela desktop"]
+T1["Ambiente e capacidades — Consultar catálogo"]
+R --> T1
+T1 --> M
+T2["Execuções e comando — Consultar recibo (lookup)"]
+R --> T2
+T2 --> M
+T3["Recibos e recuperação — Consultar; recuperação no host"]
+R --> T3
+T3 --> M
+M["desktop.py — modelo de apresentação"]
+M --> E["Relatórios/API do motor"]
