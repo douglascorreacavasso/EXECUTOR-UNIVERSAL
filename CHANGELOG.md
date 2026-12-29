@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.1.0-d21.candidate.1 — 29/12/2026
+
+- Conectar a sonda de leitura Windows ao ciclo de execução já existente. WindowsExecutor usa o núcleo de recibos, dependências, orçamento e idempotência, mas só é escolhido por configuração local explícita. O padrão POSIX permanece idêntico.
+- 128/128 testes (116 anteriores + 12 novos). 412 testes locais: 397 regressões da D20 e 15 novos casos. Três verificações D0 de formato. Os testes do novo perfil usam doubles da API ou a recusa real em Linux; não comprovam a execução Win32.
+- Word e fluxograma D21; perfil Windows não homologado.
+
 ## 0.1.0-d20.candidate.1 — 29/12/2026
 
 - Um predecessor só pode liberar a tarefa seguinte se sua evidência cumprir a política estática local. O hash coerente de um recibo não basta quando o caminho, o valor ou o limite físico da observação diverge do critério autorizado.

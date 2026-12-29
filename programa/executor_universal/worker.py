@@ -6,6 +6,7 @@ from pathlib import Path
 from jsonschema.exceptions import ValidationError
 from .core import Executor
 from .experience import OperationalExecutor
+from .windows_executor import WindowsExecutor
 from .protocolo import canonical,digest,validate
 from .wire import MAX_WIRE,load,response
 
@@ -18,7 +19,16 @@ def handle(req,config):
     try:
         if not ((op=="catalog" and a=={}) or (op in ("execute","lookup") and set(a)=={"command"})):
             raise PermissionError("operação não permitida")
-        x=(OperationalExecutor(config["db"],config["root"],m,config["learning_db"]) if "learning_db" in config else Executor(config["db"],config["root"],m,strict_static=config.get("strict_static",False)))
+        if "windows_candidate" in config:
+            # Autoridade somente no arquivo de configuração local, nunca no envelope.
+            w=config["windows_candidate"]
+            if type(w) is not dict or set(w)!={"approved","root_identity"}:
+                raise ValueError("configuração Windows inválida")
+            if set(config)!={"mission","db","root","windows_candidate"}:
+                raise ValueError("perfis locais mutuamente exclusivos")
+            x=WindowsExecutor(config["db"],config["root"],m,root_identity=w["root_identity"],approved=w["approved"])
+        else:
+            x=(OperationalExecutor(config["db"],config["root"],m,config["learning_db"]) if "learning_db" in config else Executor(config["db"],config["root"],m,strict_static=config.get("strict_static",False)))
         try:
             if op=="catalog": return response(req,"ok",{"catalog":x.catalog()})
             outcome=x.execute(a["command"]) if op=="execute" else x.lookup(a["command"])
@@ -35,7 +45,7 @@ def handle(req,config):
 def main():
     p=argparse.ArgumentParser();p.add_argument("--config",required=True);a=p.parse_args()
     config=json.loads(Path(a.config).read_text(encoding="utf-8"))
-    if type(config) is not dict or set(config) not in ({"mission","db","root"},{"mission","db","root","learning_db"},{"mission","db","root","strict_static"}): return 2
+    if type(config) is not dict or set(config) not in ({"mission","db","root"},{"mission","db","root","learning_db"},{"mission","db","root","strict_static"},{"mission","db","root","windows_candidate"}): return 2
     try:
         req=load(sys.stdin.buffer.read(MAX_WIRE+1))
         if req["kind"]!="rpc.request": return 2

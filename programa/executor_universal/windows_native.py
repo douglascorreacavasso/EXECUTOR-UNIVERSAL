@@ -8,6 +8,8 @@ import ctypes as C
 import hashlib
 import os
 import time
+import ntpath
+import re
 from dataclasses import dataclass
 from .windows_preflight import safe_basename
 from .text_metrics import measure_text
@@ -56,6 +58,56 @@ class NativeWindows:
         self.k.ReadFile.argtypes=[W.HANDLE,C.c_void_p,W.DWORD,C.POINTER(W.DWORD),C.c_void_p]
         self.k.ReadFile.restype=W.BOOL
         self.k.CloseHandle.argtypes=[W.HANDLE];self.k.CloseHandle.restype=W.BOOL
+        self.k.CreateFileW.argtypes=[W.LPCWSTR,W.DWORD,W.DWORD,C.c_void_p,W.DWORD,W.DWORD,W.HANDLE]
+        self.k.CreateFileW.restype=W.HANDLE
+        self.k.GetFinalPathNameByHandleW.argtypes=[W.HANDLE,W.LPWSTR,W.DWORD,W.DWORD]
+        self.k.GetFinalPathNameByHandleW.restype=W.DWORD
+        self.k.GetDriveTypeW.argtypes=[W.LPCWSTR];self.k.GetDriveTypeW.restype=W.UINT
+        self.k.GetVolumeInformationByHandleW.argtypes=[W.HANDLE,W.LPWSTR,W.DWORD,C.POINTER(W.DWORD),
+              C.POINTER(W.DWORD),C.POINTER(W.DWORD),W.LPWSTR,W.DWORD]
+        self.k.GetVolumeInformationByHandleW.restype=W.BOOL
+
+    def final_path(self,handle):
+        # Caminho normalizado DOS do objeto aberto, sem reabrir pelo nome.
+        buf=C.create_unicode_buffer(32768)
+        n=self.k.GetFinalPathNameByHandleW(handle,buf,len(buf),0)
+        if not 0<n<len(buf):raise OSError("caminho final indisponível")
+        return buf.value
+
+    def open_root(self,path):
+        """Abre raiz configurada em disco fixo NTFS, sem seguir reparse final.
+        A identidade de autorização é conferida pelo chamador, não inferida daqui.
+        """
+        path=os.fspath(path)
+        drive,tail=ntpath.splitdrive(path)
+        # Sem UNC, caminhos de dispositivo, caminhos relativos ou navegação.
+        if (not re.fullmatch(r"[A-Za-z]:",drive) or not tail.startswith("\\")
+                or "/" in path or ":" in tail or "\x00" in path
+                or ntpath.normpath(path)!=path or tail=="\\"
+                or any(not part or part.endswith(("."," ")) for part in tail[1:].split("\\"))):
+            raise ValueError("raiz deve ser diretório absoluto local canônico")
+        if self.k.GetDriveTypeW(drive+"\\")!=3:raise PermissionError("unidade não é disco fixo")
+        # FILE_TRAVERSE | FILE_READ_ATTRIBUTES | SYNCHRONIZE, compartilhar leitura e escrita,
+        # sem FILE_SHARE_DELETE; OPEN_EXISTING; BACKUP_SEMANTICS | OPEN_REPARSE_POINT.
+        h=self.k.CreateFileW(path,0x1000a0,3,None,3,0x02200000,None)
+        if h in (None,C.c_void_p(-1).value):raise C.WinError(C.get_last_error())
+        try:
+            # Normalização do handle deve confirmar o caminho DOS local.
+            # Não autorizar junction para outro caminho, UNC ou dispositivo.
+            if self.final_path(h).casefold()!=('\\\\?\\'+path).casefold():
+                raise PermissionError("caminho final da raiz divergente")
+            fs=C.create_unicode_buffer(32)
+            if not self.k.GetVolumeInformationByHandleW(h,None,0,None,None,None,fs,len(fs)):
+                raise C.WinError(C.get_last_error())
+            if fs.value.upper()!="NTFS":raise PermissionError("somente NTFS no candidato D21")
+            info=self.inspect(h)
+            if not info.index or not info.attrs&DIRECTORY or info.attrs&(REPARSE|OFFLINE):
+                raise PermissionError("raiz não é diretório regular local")
+            return h,info
+        except BaseException:
+            self.close(h)
+            raise
+
 
     def inspect(self,handle):
         h=self.HI()
@@ -78,7 +130,13 @@ class NativeWindows:
         if status!=0 or not out.value:
             if out.value:self.close(out)
             raise OSError("abertura relativa recusada")
-        return out
+        try:
+            if ntpath.basename(self.final_path(out))!=name:
+                raise ValueError("nome real do arquivo diverge do autorizado")
+            return out
+        except BaseException:
+            self.close(out)
+            raise
 
     def read(self,handle,size):
         data=C.create_string_buffer(size);n=self.W.DWORD()

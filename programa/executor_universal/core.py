@@ -26,11 +26,32 @@ def valid_needle(needle):
     return isinstance(needle,str) and 1 <= len(needle) <= 80 and needle.isprintable() and '"' not in needle and bool(needle.strip())
 
 class Executor:
+    # Perfil padrão D20 preservado; subclasses candidatas têm vínculo distinto.
+    _caps = CAPS
+    _adapter_id = "posix-readonly-d8"
+    _adapter_version = "1.6.0"
+
+    def _check_platform(self):
+        if not platform_profile()["available"]:
+            raise RuntimeError("adaptador não homologado nesta plataforma")
+
+    def _open_root(self,root,strict_static):
+        self.root = Path(root).resolve(strict=True)
+        self.rootfd = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            st = os.fstat(self.rootfd)
+            return [str(self.root),st.st_dev,st.st_ino]+(["strict-static-d10"] if strict_static else [])
+        except BaseException:
+            self._close_root()
+            raise
+
+    def _close_root(self):
+        os.close(self.rootfd)
+
     def __init__(self, db_path, root, authorized_mission, *, strict_static=False):
         # A configuração local confiável é independente da mensagem EXEGESE.
         validate("mission", authorized_mission)
-        if not platform_profile()["available"]:
-            raise RuntimeError("adaptador não homologado nesta plataforma")
+        self._check_platform()
         self.policy = json.loads(canonical(authorized_mission))
         if type(strict_static) is not bool:raise ValueError("perfil inválido")
         from .static_grants import StaticGrants
@@ -59,24 +80,25 @@ class Executor:
             if not {"files.list",cap}<=set(self.policy["allowed_capabilities"]) or "read_only" not in self.policy["allowed_effects"]:
                 raise PermissionError("política de busca inválida")
             self.search={**a,"capability":cap}
-        self.root = Path(root).resolve(strict=True)
-        self.rootfd = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-        self.db = sqlite3.connect(db_path)
-        self.db.execute("CREATE TABLE IF NOT EXISTS receipts (id TEXT PRIMARY KEY, request TEXT NOT NULL, receipt TEXT NOT NULL, evidence TEXT)")
-        self.db.execute("CREATE TABLE IF NOT EXISTS binding (id INTEGER PRIMARY KEY CHECK(id=1), config TEXT NOT NULL)")
-        st = os.fstat(self.rootfd)
-        binding = digest([self.policy, str(self.root), st.st_dev, st.st_ino]+(["strict-static-d10"] if strict_static else []))
-        with self.db:
-            self.db.execute("INSERT OR IGNORE INTO binding VALUES(1,?)", (binding,))
-            matching = self.db.execute("SELECT config FROM binding WHERE id=1").fetchone()[0] == binding
-        if not matching:
-            self.db.close()
-            os.close(self.rootfd)
-            raise PermissionError("banco vinculado a outra missão ou raiz")
+        binding = digest([self.policy,*self._open_root(root,strict_static)])
+        self.db = None
+        try:
+            self.db = sqlite3.connect(db_path)
+            self.db.execute("CREATE TABLE IF NOT EXISTS receipts (id TEXT PRIMARY KEY, request TEXT NOT NULL, receipt TEXT NOT NULL, evidence TEXT)")
+            self.db.execute("CREATE TABLE IF NOT EXISTS binding (id INTEGER PRIMARY KEY CHECK(id=1), config TEXT NOT NULL)")
+            with self.db:
+                self.db.execute("INSERT OR IGNORE INTO binding VALUES(1,?)", (binding,))
+                if self.db.execute("SELECT config FROM binding WHERE id=1").fetchone()[0] != binding:
+                    raise PermissionError("banco vinculado a outra missão ou raiz")
+        except BaseException:
+            try:
+                if self.db is not None:self.db.close()
+            finally:self._close_root()
+            raise
 
     def close(self):
-        self.db.close()
-        os.close(self.rootfd)
+        try:self.db.close()
+        finally:self._close_root()
 
     def _check(self, cmd):
         m = self.policy
@@ -84,7 +106,7 @@ class Executor:
         c = cmd["capability"]
         if cmd["scope"] != m["scope"] or cmd["mission_id"] != m["mission_id"]:
             raise PermissionError("escopo não autorizado localmente")
-        if c not in CAPS or c not in m["allowed_capabilities"] or cmd["effect_class"] != "read_only" or "read_only" not in m["allowed_effects"]:
+        if c not in self._caps or c not in m["allowed_capabilities"] or cmd["effect_class"] != "read_only" or "read_only" not in m["allowed_effects"]:
             raise PermissionError("capacidade/efeito não autorizado")
         if cmd["capability_version"] != "1.0.0" or cmd["timeout_seconds"] > min(30, m["budget"]["max_duration_seconds"]):
             raise PermissionError("versão ou orçamento incompatível")
@@ -121,12 +143,15 @@ class Executor:
     def catalog(self):
         if "read_only" not in self.policy["allowed_effects"]:
             return {}
-        caps=CAPS if self.grants is None else CAPS & self.grants.capabilities()
+        caps=self._caps if self.grants is None else self._caps & self.grants.capabilities()
         return {c: {"version": "1.0.0", "effect": "read_only"} for c in sorted(caps)
                 if c in self.policy["allowed_capabilities"]}
 
     def _rows(self):
         return [json.loads(row[0]) for row in self.db.execute("SELECT receipt FROM receipts")]
+
+    def _adapter_matches(self,receipt):
+        return True  # preserve the legacy POSIX receipt acceptance profile
 
     def _saved_outcome(self, cmd, key, row):
         """Reconciliar recibo já persistido; nunca executar para reparar prova."""
@@ -134,7 +159,7 @@ class Executor:
             raise ValueError("colisão de idempotência")
         try:
             r=json.loads(row[1]);e=json.loads(row[2]) if row[2] else None
-            if not receipt_correlated(cmd,r) or r["receipt_id"]!="receipt-"+key:
+            if not receipt_correlated(cmd,r) or r["receipt_id"]!="receipt-"+key or not self._adapter_matches(r):
                 raise ValueError("recibo persistido divergente")
             if r["status"]=="succeeded":
                 if not verified_observation(cmd,r,e):
@@ -165,7 +190,7 @@ class Executor:
                 if (r["scope"]!=cmd["scope"] or r["mission_id"]!=cmd["mission_id"]
                     or r["receipt_id"]!="receipt-"+key or r["command_sha256"]!=request
                     or cap not in self.catalog() or v["verifier"]!=cap+".receipt"
-                    or not proof_hash_valid(r,e)):
+                    or not self._adapter_matches(r) or not proof_hash_valid(r,e)):
                     continue
                 # No perfil estático, a política local conhece os inputs e o
                 # critério do predecessor, mesmo sem reconstituir seu comando.
@@ -268,6 +293,12 @@ class Executor:
         finally:
             os.close(fd)
 
+    def _observe_verified(self,cmd,deadline):
+        first=self._observe(cmd,deadline)
+        second=self._observe(cmd,deadline)
+        if first!=second:raise ValueError("observações divergentes")
+        return second
+
     def execute(self, cmd):
         validate("command", cmd)
         self._check(cmd)  # antes inclusive da leitura de recibos
@@ -293,9 +324,8 @@ class Executor:
             verification = {"verifier": cmd["verifier"], "status": "not_run", "checks": []}
             try:
                 deadline = time.monotonic() + cmd["timeout_seconds"]
-                first = self._observe(cmd, deadline)
-                second = self._observe(cmd, deadline)
-                if (first != second or time.monotonic() >= deadline
+                second = self._observe_verified(cmd, deadline)
+                if (time.monotonic() >= deadline
                     or not observation_valid(cmd,second)):
                     raise ValueError("observações divergentes, inválidas ou prazo excedido")
                 if self.grants is not None and not self.grants.criterion_met(cmd,second):
@@ -312,7 +342,7 @@ class Executor:
                 **{k: cmd[k] for k in ("schema_version", "mission_id", "task_id", "command_id")},
                 "scope": cmd["scope"].copy(),
                 "receipt_id": "receipt-" + key, "command_sha256": request,
-                "adapter_id": "posix-readonly-d8", "adapter_version": "1.6.0",
+                "adapter_id": self._adapter_id, "adapter_version": self._adapter_version,
                 "status": status, "effect_status": effects, "verification": verification,
                 "result_summary": summary, "started_at": started, "ended_at": utc(), "fixture": False,
             }
