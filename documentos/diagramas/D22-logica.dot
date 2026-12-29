@@ -1,0 +1,27 @@
+digraph D22 {
+ graph [rankdir=TB,bgcolor="white",pad=.08,nodesep=.20,ranksep=.18];
+ node [shape=box,style="rounded,filled",fillcolor="#eef4fa",color="#275477",fontname="DejaVu Sans",fontsize=13,margin=".10,.05"];
+ edge [fontname="DejaVu Sans",fontsize=10,color="#52677b",arrowsize=.65];
+ a [label="Comando tipado / configuração explícita"];
+ b [label="Política, escopo e predecessor"];
+ c [label="Execute ou lookup?",shape=diamond,fillcolor="#fff2cd"];
+ d [label="Execute: dupla observação por handle"];
+ e [label="Commit de recibo e evidência"];
+ f [label="Saída do worker / queda do coordenador"];
+ g [label="Lookup: mesma chave e vínculo"];
+ h [label="Recibo existente e válido?",shape=diamond,fillcolor="#fff2cd"];
+ i [label="Sim: devolver prova existente"];
+ j [label="Não: não inventar prova",fillcolor="#fce8e6"];
+ k [label="ÍMPETO valida e libera próximo",fillcolor="#e0f2e7"];
+ a -> b;
+ b -> c;
+ c -> d [label="Execute"];
+ d -> e;
+ e -> f;
+ f -> g [label="Retomada"];
+ c -> g [label="Lookup"];
+ g -> h;
+ h -> i [label="Sim"];
+ h -> j [label="Não"];
+ i -> k;
+}

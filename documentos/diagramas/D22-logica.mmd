@@ -1,0 +1,23 @@
+flowchart TD
+    a["Comando tipado / configuração explícita"]
+    b["Política, escopo e predecessor"]
+    c["Execute ou lookup?"]
+    d["Execute: dupla observação por handle"]
+    e["Commit de recibo e evidência"]
+    f["Saída do worker / queda do coordenador"]
+    g["Lookup: mesma chave e vínculo"]
+    h["Recibo existente e válido?"]
+    i["Sim: devolver prova existente"]
+    j["Não: não inventar prova"]
+    k["ÍMPETO valida e libera próximo"]
+    a --> b
+    b --> c
+    c -->|Execute| d
+    d --> e
+    e --> f
+    f -->|Retomada| g
+    c -->|Lookup| g
+    g --> h
+    h -->|Sim| i
+    h -->|Não| j
+    i --> k
