@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 from .protocolo import canonical, digest, utc, validate
 from .text_metrics import measure_text
+from .proof import observation_valid, receipt_correlated, proof_hash_valid, verified_observation
 
 CAPS = {"files.list", "files.sha256", "files.stat", "files.text_count", "files.line_count", "files.word_count", "files.text_stats"}
 MAX_FILE = 1024 * 1024
@@ -127,24 +128,67 @@ class Executor:
     def _rows(self):
         return [json.loads(row[0]) for row in self.db.execute("SELECT receipt FROM receipts")]
 
+    def _saved_outcome(self, cmd, key, row):
+        """Reconciliar recibo já persistido; nunca executar para reparar prova."""
+        if row[0] != digest(cmd):
+            raise ValueError("colisão de idempotência")
+        try:
+            r=json.loads(row[1]);e=json.loads(row[2]) if row[2] else None
+            if not receipt_correlated(cmd,r) or r["receipt_id"]!="receipt-"+key:
+                raise ValueError("recibo persistido divergente")
+            if r["status"]=="succeeded":
+                if not verified_observation(cmd,r,e):
+                    raise ValueError("evidência persistida inválida")
+                if self.grants is not None and not self.grants.criterion_met(cmd,e):
+                    raise ValueError("critério persistido divergente")
+            elif (e is not None or r["verification"]["status"]=="passed"
+                  or r["status"]!="failed" or r["effect_status"]!="none"):
+                raise ValueError("estado persistido incompatível")
+            return r,e
+        except Exception as exc:
+            raise ValueError("recibo armazenado não pode ser reconciliado") from exc
+
     def _dependencies(self, cmd):
         if not cmd["depends_on"]:
             return
-        completed = {r["task_id"] for r in self._rows()
-                     if r["scope"] == cmd["scope"] and r["mission_id"] == cmd["mission_id"]
-                     and r["status"] == "succeeded" and not r["fixture"]}
+        completed={}
+        for key,request,body,stored in self.db.execute("SELECT id,request,receipt,evidence FROM receipts"):
+            try:
+                r=json.loads(body)
+                if r["task_id"] not in cmd["depends_on"]:
+                    continue
+                validate("result",r)
+                e=json.loads(stored) if stored else None
+                v=r["verification"]
+                cap=v["verifier"].removesuffix(".receipt")
+                if (r["scope"]!=cmd["scope"] or r["mission_id"]!=cmd["mission_id"]
+                    or r["receipt_id"]!="receipt-"+key or r["command_sha256"]!=request
+                    or cap not in self.catalog() or v["verifier"]!=cap+".receipt"
+                    or not proof_hash_valid(r,e)):
+                    continue
+                # O banco anterior guarda o digest do comando, não seus inputs.
+                # Validar o que a prova permite sem reconstruir uma autorização.
+                if cap=="files.list":
+                    inputs={"max_entries":50}
+                else:
+                    path=e.get("path")
+                    if not isinstance(path,str) or NAME.fullmatch(path) is None:
+                        continue
+                    # Sem literal original, só testamos o limite físico mais
+                    # permissivo (um byte por ocorrência), nunca reautorizamos.
+                    inputs={"path":path,"needle":"x"}
+                if not observation_valid({"capability":cap,"inputs":inputs},e):
+                    continue
+                completed[r["task_id"]]=(r,e)
+            except Exception:
+                # Um recibo inválido nunca habilita uma dependência.
+                continue
         if not set(cmd["depends_on"]).issubset(completed):
             raise PermissionError("predecessor sem recibo local verificado")
         if self.search is not None and cmd["capability"]==self.search["capability"]:
-            found=False
-            for receipt, evidence in self.db.execute("SELECT receipt,evidence FROM receipts"):
-                r=json.loads(receipt)
-                if (r["task_id"]=="task-001" and r["status"]=="succeeded" and not r["fixture"]
-                    and r["scope"]==cmd["scope"] and r["mission_id"]==cmd["mission_id"] and evidence):
-                    e=json.loads(evidence)
-                    found = (r["verification"].get("evidence_sha256")==digest(e)
-                             and cmd["inputs"]["path"] in e.get("entries",[]))
-            if not found:
+            r,e=completed["task-001"]
+            if (r["verification"]["verifier"]!="files.list.receipt"
+                or cmd["inputs"]["path"] not in e["entries"]):
                 raise PermissionError("nome não consta da listagem comprovada")
 
     def lookup(self, cmd):
@@ -155,10 +199,9 @@ class Executor:
         row = self.db.execute("SELECT request,receipt,evidence FROM receipts WHERE id=?", (key,)).fetchone()
         if row is None:
             return None
-        if row[0] != digest(cmd):
-            raise ValueError("colisão de idempotência")
+        outcome = self._saved_outcome(cmd,key,row)
         self._dependencies(cmd)
-        return json.loads(row[1]), json.loads(row[2]) if row[2] else None
+        return outcome
 
     def _observe(self, cmd, deadline):
         i = cmd["inputs"]
@@ -220,9 +263,7 @@ class Executor:
             self._dependencies(cmd)
             row = self.db.execute("SELECT request,receipt,evidence FROM receipts WHERE id=?", (key,)).fetchone()
             if row:
-                if row[0] != request:
-                    raise ValueError("colisão de idempotência")
-                return json.loads(row[1]), json.loads(row[2]) if row[2] else None
+                return self._saved_outcome(cmd,key,row)
             if any(r["task_id"] == cmd["task_id"] for r in self._rows()):
                 raise ValueError("tarefa já possui recibo sob outra chave")
             count = self.db.execute("SELECT count(*) FROM receipts").fetchone()[0]
@@ -236,8 +277,9 @@ class Executor:
                 deadline = time.monotonic() + cmd["timeout_seconds"]
                 first = self._observe(cmd, deadline)
                 second = self._observe(cmd, deadline)
-                if first != second or time.monotonic() >= deadline:
-                    raise ValueError("observações divergentes ou prazo excedido")
+                if (first != second or time.monotonic() >= deadline
+                    or not observation_valid(cmd,second)):
+                    raise ValueError("observações divergentes, inválidas ou prazo excedido")
                 if self.grants is not None and not self.grants.criterion_met(cmd,second):
                     raise ValueError("critério estático não comprovado")
                 evidence = second
@@ -249,7 +291,8 @@ class Executor:
                 status, effects, summary = "failed", "none", "Observação não pôde ser verificada."
                 verification["status"] = "failed"
             receipt = {
-                **{k: cmd[k] for k in ("schema_version", "mission_id", "task_id", "command_id", "scope")},
+                **{k: cmd[k] for k in ("schema_version", "mission_id", "task_id", "command_id")},
+                "scope": cmd["scope"].copy(),
                 "receipt_id": "receipt-" + key, "command_sha256": request,
                 "adapter_id": "posix-readonly-d8", "adapter_version": "1.6.0",
                 "status": status, "effect_status": effects, "verification": verification,

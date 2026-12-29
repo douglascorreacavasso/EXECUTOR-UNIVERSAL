@@ -1,5 +1,10 @@
 # Histórico
 
+## 0.1.0-d15.candidate.1 — 28/12/2026
+
+- A idempotência já persistia resultados, mas replay e lookup retornavam o conteúdo salvo sem recomputar a prova completa; dependências aceitavam recibo de sucesso sem conferir seu hash. D15 revalida observação nova e recibo anterior, sem repetir execução para reparar um registro divergente.
+- Coerência de prova e decisão; sem nova capacidade, schema, banco ou tela. 22 casos novos na tríade; documentação Word com desenho e fontes DOT/Mermaid.
+
 ## D14-design.1 — 28/12/2026 (somente documentação)
 
 - Arquitetura lógica consolidada: fluxo, estados, decisões, memória e integração; quatro diagramas e quatro maquetes estáticas em Word.

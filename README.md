@@ -1,14 +1,18 @@
 # EXECUTOR UNIVERSAL — Motor de Execução Adaptativa
 
-**Versão candidata:** 0.1.0-d13.candidate.1 · 28/12/2026  
+**Versão candidata:** 0.1.0-d15.candidate.1 · 28/12/2026  
 **Direção:** Douglas Corrêa Cavasso  
-**Estado:** candidato D13 funcional em laboratório Linux, com aprendizado especializado e processos separados; não homologado.
+**Estado:** candidato D15 funcional em laboratório Linux, com aprendizado especializado e processos separados; não homologado.
 
 Executor Universal recebe uma ação tipada, verifica a autorização e a capacidade disponível, seleciona o adaptador compatível, realiza a ação de forma controlada e devolve recibo verificável. Universal significa núcleo extensível e adaptável, não permissão ilimitada ou suporte imediato a todos os sistemas.
 
 - [Arquitetura e requisitos](documentos/ARQUITETURA.md)
 - [Roadmap e testes](documentos/PLANO-DE-DESENVOLVIMENTO.md)
 - [Integração entre os três programas](documentos/INTEGRACAO-TRIADE.md)
+- [Revisão lógica D15 em Word](documentos/ARQUITETURA-D15.docx)
+- [Regras de decisão D15](documentos/ARQUITETURA-LOGICA-D15.md)
+- [Perfil D15](contratos/PERFIL-D15.md)
+- [Verificação D15](documentos/VERIFICACAO-D15.md)
 - [Arquitetura lógica e telas em Word D14](documentos/ARQUITETURA-D14.docx)
 - [Arquitetura lógica D14](documentos/ARQUITETURA-LOGICA-D14.md)
 - [Telas D14](documentos/TELAS-D14.md)
