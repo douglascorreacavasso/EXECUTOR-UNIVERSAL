@@ -1,5 +1,10 @@
 # Histórico
 
+## 0.1.0-d19.candidate.1 — 29/12/2026
+
+- Proteger journal, replay, predecessor e telemetria com a prova comum; não persistir cronologia invertida nem contabilizar incerteza como falha.
+- 15 novos casos na tríade; validador compartilhado atualizado, sem nova capacidade, schema, banco ou tela. Word D19 com desenho e fontes DOT/Mermaid.
+
 ## 0.1.0-d18.candidate.1 — 28/12/2026
 
 - Não confundir ausência da chave com ausência de recibo da tarefa. Recusar identidade duplicada ou predecessor com mais de uma prova válida sem replay nem mudança de autorização.

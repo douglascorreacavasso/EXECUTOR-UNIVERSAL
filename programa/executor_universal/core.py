@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 from .protocolo import canonical, digest, utc, validate
 from .text_metrics import measure_text
-from .proof import observation_valid, receipt_correlated, proof_hash_valid, verified_observation
+from .proof import observation_valid, receipt_correlated, proof_hash_valid, verified_observation, unverified_outcome_valid
 
 CAPS = {"files.list", "files.sha256", "files.stat", "files.text_count", "files.line_count", "files.word_count", "files.text_stats"}
 MAX_FILE = 1024 * 1024
@@ -141,7 +141,7 @@ class Executor:
                     raise ValueError("evidência persistida inválida")
                 if self.grants is not None and not self.grants.criterion_met(cmd,e):
                     raise ValueError("critério persistido divergente")
-            elif (e is not None or r["verification"]["status"]=="passed"
+            elif (not unverified_outcome_valid(r,e)
                   or r["status"]!="failed" or r["effect_status"]!="none"):
                 raise ValueError("estado persistido incompatível")
             return r,e
@@ -312,6 +312,9 @@ class Executor:
                 "status": status, "effect_status": effects, "verification": verification,
                 "result_summary": summary, "started_at": started, "ended_at": utc(), "fixture": False,
             }
-            validate("result", receipt)
+            if not receipt_correlated(cmd,receipt):
+                # Relógio civil pode regredir; não persistir um recibo incoerente.
+                # O prazo monotônico e a autorização permanecem independentes.
+                raise ValueError("recibo produzido sem cronologia coerente")
             self.db.execute("INSERT INTO receipts VALUES(?,?,?,?)", (key, request, canonical(receipt), canonical(evidence) if evidence is not None else None))
             return receipt, evidence

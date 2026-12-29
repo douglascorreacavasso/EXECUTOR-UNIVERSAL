@@ -3,6 +3,7 @@ import sqlite3
 from fractions import Fraction
 from .protocolo import canonical,digest,validate
 from .core import Executor
+from .proof import receipt_correlated, verified_observation, unverified_outcome_valid
 
 def context(m):
     s=m["scope"];return digest([s["receptor_id"],s["project_id"],s["scope_ref"]])
@@ -19,13 +20,16 @@ class OperationalExecutor:
 
     def _observe(self,cmd,outcome):
         if outcome is None:return None
-        receipt,evidence=outcome;validate("result",receipt)
-        if (receipt["fixture"] or receipt["command_sha256"]!=digest(cmd) or
-            any(receipt[k]!=cmd[k] for k in ("scope","mission_id","task_id","command_id"))):
+        receipt,evidence=outcome
+        if not receipt_correlated(cmd,receipt):
             raise ValueError("recibo não correlacionado")
         ok=receipt["status"]=="succeeded"
-        if ok and (not isinstance(evidence,dict) or receipt["verification"]["evidence_sha256"]!=digest(evidence)):
-            raise ValueError("evidência incompatível")
+        if ok:
+            if not verified_observation(cmd,receipt,evidence):
+                raise ValueError("evidência incompatível")
+        elif (receipt["status"]!="failed" or receipt["effect_status"]!="none"
+              or not unverified_outcome_valid(receipt,evidence)):
+            raise ValueError("resultado indeterminado não é amostra de falha")
         proof=digest([cmd,receipt,evidence])
         record=(context(self.base.policy),cmd["capability"],cmd["capability_version"],receipt["adapter_id"],int(ok),proof)
         with self.db:
