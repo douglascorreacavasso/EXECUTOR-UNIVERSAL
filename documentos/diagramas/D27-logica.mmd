@@ -1,0 +1,11 @@
+flowchart TD
+ A[Contrato EXEGESE] --> B{Capacidade e vínculo autorizados?}
+ B -->|Não| C[Recusar]
+ B -->|Sim| D{Listagem comprovada?}
+ D -->|Não| C
+ D -->|Sim| E{Recibo existente?}
+ E -->|Sim| F[Lookup]
+ E -->|Não| G[Leitura POSIX]
+ G --> H[Persistir prova]
+ H --> I[ÍMPETO verifica]
+ F --> I
