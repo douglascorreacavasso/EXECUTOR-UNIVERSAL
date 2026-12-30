@@ -1,0 +1,20 @@
+flowchart TB
+  a["Comando + política local"]
+  b["Schema / escopo / dependências OK?"]
+  c["Chave já registrada?"]
+  d["Mesmo comando?"]
+  e["Executar adaptador POSIX"]
+  f["Observações compatíveis?"]
+  g["Recibo verificável"]
+  h["Recusar / incerto"]
+  i["Devolver recibo salvo"]
+  a --> b
+  b -->|sim| c
+  b -->|não| h
+  c -->|sim| d
+  c -->|não| e
+  d -->|sim| i
+  d -->|não| h
+  e --> f
+  f -->|sim| g
+  f -->|não| h

@@ -1,0 +1,18 @@
+flowchart TD
+    a["Comando admitido + perfil local"]
+    b["Política e escopo válidos?"]
+    c["Não: recusar antes do efeito"]
+    d["Sim: observar fixture"]
+    e["Validar prova e gravar recibo"]
+    f["Retornar recibo ao ÍMPETO"]
+    g["Regra revogada ou cancelada?"]
+    h["Sim: preservar prova; sem novo despacho"]
+    i["Não: próxima admissão controlada"]
+    a --> b
+    b -->|Não| c
+    b -->|Sim| d
+    d --> e
+    e --> f
+    f --> g
+    g -->|Sim| h
+    g -->|Não| i

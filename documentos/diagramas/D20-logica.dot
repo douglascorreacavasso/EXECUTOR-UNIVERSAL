@@ -1,0 +1,21 @@
+digraph D20 {
+ graph [rankdir=TB,bgcolor="white",pad=.12,nodesep=.22,ranksep=.23];
+ node [shape=box,style="rounded,filled",fillcolor="#eef4fa",color="#275477",fontname="DejaVu Sans",fontsize=12,margin=".12,.07"];
+ edge [fontname="DejaVu Sans",fontsize=10,color="#52677b",arrowsize=.65];
+ a [label="Comando e política local"];
+ b [label="Validar contrato / dependências"];
+ c [label="Recibo e hash correlacionados?",shape=diamond,fillcolor="#fff2cd"];
+ d [label="Perfil estático: inputs e critério\nValidação da observação real"];
+ e [label="Prova suficiente?",shape=diamond,fillcolor="#fff2cd"];
+ f [label="Recusar antes de observar",fillcolor="#fce8e6"];
+ g [label="Executar leitura autorizada"];
+ h [label="Recibo persistido\nLookup / replay idempotente",fillcolor="#e0f2e7"];
+ a -> b;
+ b -> c;
+ c -> f [label="Não"];
+ c -> d [label="Sim"];
+ d -> e;
+ e -> f [label="Não"];
+ e -> g [label="Sim"];
+ g -> h;
+}

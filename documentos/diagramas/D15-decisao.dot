@@ -1,0 +1,27 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad="0.18", nodesep="0.40", ranksep="0.42", fontname="DejaVu Sans"];
+node [shape=box, style="rounded,filled", fillcolor="#edf4f8", color="#384d60", penwidth=1.3,fontname="DejaVu Sans",fontsize=14,margin="0.18,0.12"];
+edge [color="#395266", fontname="DejaVu Sans",fontsize=10, arrowsize=0.75];
+a [label="Contrato + política local",shape=box];
+b [label="Chave existente?",shape=diamond];
+c [label="Revalidar identidade,\nrecibo e evidência",shape=box];
+d [label="Recibo e predecessores\nválidos?",shape=diamond];
+e [label="Predecessores\ncom prova válida?",shape=diamond];
+f [label="Observar duas vezes",shape=box];
+g [label="Observação coerente\ne verificada?",shape=diamond];
+h [label="Recibo salvo,\nsem nova leitura",shape=box];
+i [label="Recusar; não reparar\npor repetição",shape=box];
+j [label="Persistir recibo\nde sucesso ou falha",shape=box];
+k [label="Lookup: None",shape=box];
+a -> b [label=""];
+b -> c [label="sim"];
+c -> d [label=""];
+d -> h [label="sim"];
+d -> i [label="não"];
+b -> e [label="execute novo"];
+b -> k [label="lookup sem chave"];
+e -> f [label="sim"];
+e -> i [label="não"];
+f -> g [label=""];
+g -> j [label="sim / não"];
+}

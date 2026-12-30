@@ -1,0 +1,11 @@
+flowchart TB
+  a["Política estática local"]
+  b{"Slots, efeitos e<br/>capacidades válidos?"}
+  c{"Contradição necessária<br/>no mesmo caminho?"}
+  d["Recusar política<br/>sem abrir banco"]
+  e["Abrir raiz e banco<br/>validar comandos"]
+  a --> b
+  b -->|não| d
+  b -->|sim| c
+  c -->|sim| d
+  c -->|não| e

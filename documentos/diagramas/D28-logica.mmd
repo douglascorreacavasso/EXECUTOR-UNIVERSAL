@@ -1,0 +1,13 @@
+flowchart TD
+ A[Perfil D28 e raiz NTFS] --> B{Identidade, política e comando válidos?}
+ B -->|Não| C[Recusar]
+ B -->|Sim| D{Semente task-001?}
+ D -->|Sim| F{Recibo existente?}
+ D -->|Não| E{Recibo precursor e nome exato?}
+ E -->|Não| C
+ E -->|Sim| F
+ F -->|Sim| G[Consultar recibo]
+ F -->|Não| H[Enumerar ou ler por handle duas vezes]
+ H --> I{Observações válidas?}
+ I -->|Sim| J[Persistir prova]
+ I -->|Não| K[Persistir falha sem prova]

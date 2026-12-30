@@ -1,0 +1,15 @@
+flowchart TB
+  a["Comando tipado"]
+  b["Política local + catálogo"]
+  c["Motor de despacho<br/>identidade / pré-condições"]
+  d["Adaptador compatível<br/>POSIX / outros sob validação"]
+  e["Observação / verificação"]
+  f["Recibo + journal local"]
+  g["Sandbox separado<br/>autorização específica"]
+  a --> b
+  b --> c
+  c --> d
+  d --> e
+  e --> f
+  f -->|lookup| c
+  g -->|prova local| e

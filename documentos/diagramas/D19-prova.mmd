@@ -1,0 +1,17 @@
+flowchart TB
+  a["Observação concluída / recibo<br/>guardado ou predecessor"]
+  b{"Prova coerente no perfil<br/>(inclusive cronologia)?"}
+  c["Recusar confirmação;<br/>sem INSERT ou replay"]
+  d["Persistir/retornar recibo<br/>ou liberar dependência válida"]
+  e{"Telemetria opt-in?"}
+  f{"Amostra positiva verificada<br/>ou falha conhecida sem prova?"}
+  g["Registrar amostra idempotente"]
+  h["Não registrar amostra"]
+  a --> b
+  b -->|não| c
+  b -->|sim| d
+  d -->|execute / lookup| e
+  e -->|sim| f
+  e -->|não| h
+  f -->|sim| g
+  f -->|não| h

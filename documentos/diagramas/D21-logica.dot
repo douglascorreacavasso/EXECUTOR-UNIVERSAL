@@ -1,0 +1,22 @@
+digraph D21 {
+ graph [rankdir=TB,bgcolor="white",pad=.10,nodesep=.25,ranksep=.23];
+ node [shape=box,style="rounded,filled",fillcolor="#eef4fa",color="#275477",fontname="DejaVu Sans",fontsize=13,margin=".12,.07"];
+ edge [fontname="DejaVu Sans",fontsize=10,color="#52677b",arrowsize=.65];
+ a [label="Configuração local aprovada"];
+ b [label="Windows + raiz NTFS\nIdentidade e caminho final"];
+ c [label="Política / predecessores"];
+ d [label="Prova prévia válida?",shape=diamond,fillcolor="#fff2cd"];
+ e [label="Não: negar antes de observar",fillcolor="#fce8e6"];
+ f [label="Sim: duas aberturas por handle"];
+ g [label="Observação e critério?",shape=diamond,fillcolor="#fff2cd"];
+ h [label="Recibo failed, sem prova",fillcolor="#fce8e6"];
+ i [label="Recibo verificado / lookup",fillcolor="#e0f2e7"];
+ a -> b;
+ b -> c;
+ c -> d;
+ d -> e [label="Não"];
+ d -> f [label="Sim"];
+ f -> g;
+ g -> h [label="Não"];
+ g -> i [label="Sim"];
+}

@@ -1,0 +1,16 @@
+digraph G {
+graph [bgcolor="white",rankdir=TB,pad="0.14",nodesep="0.24",ranksep="0.36",dpi=190];
+node [shape=box,style="rounded,filled",fillcolor="#EAF2F6",color="#647F8D",fontname="DejaVu Sans",fontsize=13,margin="0.13,0.08"];
+edge [color="#647F8D",fontname="DejaVu Sans",fontsize=10,arrowsize=0.65];
+X [label="EXEGESE\ncomando tipado"];
+P [label="Executor / política local"];
+L [label="POSIX 1.6.0\nsete capacidades",fillcolor="#DDF2E5"];
+R [label="SQLite recibos",shape=cylinder];
+W [label="Laboratório Windows\nhandle raiz autorizado",fillcolor="#FFF1CE"];
+N [label="windows_native.py\nFFI candidata",fillcolor="#FFF1CE"];
+H [label="NtCreateFile relativo\nmetadados + ReadFile"];
+M [label="text_metrics.py\nnúcleo portátil",fillcolor="#DDF2E5"];
+G [label="Gate de homologação\ncatálogo bloqueado",style="rounded,dashed,filled",fillcolor="#F7DFDF"];
+X -> P -> L -> R; L -> M; W -> N -> H -> M; N -> G [style=dashed,label="pendente"];
+{rank=same; X; W} {rank=same; P; N} {rank=same; L; H} {rank=same; R; M; G}
+}

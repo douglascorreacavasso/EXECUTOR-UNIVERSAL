@@ -1,0 +1,17 @@
+flowchart TD
+    a["Comando e política local"]
+    b["Validar contrato / dependências"]
+    c["Recibo e hash correlacionados?"]
+    d["Perfil estático: inputs e critério<br/>Validação da observação real"]
+    e["Prova suficiente?"]
+    f["Recusar antes de observar"]
+    g["Executar leitura autorizada"]
+    h["Recibo persistido<br/>Lookup / replay idempotente"]
+    a --> b
+    b --> c
+    c -->|Não| f
+    c -->|Sim| d
+    d --> e
+    e -->|Não| f
+    e -->|Sim| g
+    g --> h

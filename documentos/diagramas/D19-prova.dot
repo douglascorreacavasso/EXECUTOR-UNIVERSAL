@@ -1,0 +1,21 @@
+digraph G {
+graph [rankdir=TB,bgcolor="white",pad="0.15",nodesep="0.32",ranksep="0.42"];
+node [shape=box,style="rounded,filled",fillcolor="#edf4f8",color="#384d60",penwidth=1.2,fontname="DejaVu Sans",fontsize=14,margin="0.14,0.10"];
+edge [color="#395266",fontname="DejaVu Sans",fontsize=11,arrowsize=0.75];
+a [label="Observação concluída / recibo\nguardado ou predecessor",shape=box];
+b [label="Prova coerente no perfil\n(inclusive cronologia)?",shape=diamond];
+c [label="Recusar confirmação;\nsem INSERT ou replay",shape=box];
+d [label="Persistir/retornar recibo\nou liberar dependência válida",shape=box];
+e [label="Telemetria opt-in?",shape=diamond];
+f [label="Amostra positiva verificada\nou falha conhecida sem prova?",shape=diamond];
+g [label="Registrar amostra idempotente",shape=box];
+h [label="Não registrar amostra",shape=box];
+a -> b [label=""];
+b -> c [label="não"];
+b -> d [label="sim"];
+d -> e [label="execute / lookup"];
+e -> f [label="sim"];
+e -> h [label="não"];
+f -> g [label="sim"];
+f -> h [label="não"];
+}

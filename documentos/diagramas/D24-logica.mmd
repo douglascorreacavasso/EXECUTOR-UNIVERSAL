@@ -1,0 +1,19 @@
+flowchart TD
+a["Configuração local<br/>missão, raiz, perfil"]
+b["Abrir adaptador nativo<br/>read_only=True"]
+c{"Vínculo existente válido?"}
+d["Consultar catálogo"]
+e["Comando JSON emitido"]
+f["lookup do núcleo<br/>escopo + idempotência"]
+g{"Resposta correlacionada?"}
+h["Exibir estado, prova ou ausência"]
+i["Recusa / erro<br/>sem executar"]
+a --> b
+b --> c
+c -->|Sim| d
+c -->|Não| i
+d --> e
+e --> f
+f --> g
+g -->|Sim| h
+g -->|Não| i

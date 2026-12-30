@@ -1,0 +1,15 @@
+digraph G {
+graph [bgcolor="white",rankdir=TB,pad="0.14",nodesep="0.24",ranksep="0.36",dpi=190];
+node [shape=box,style="rounded,filled",fillcolor="#EAF2F6",color="#647F8D",fontname="DejaVu Sans",fontsize=13,margin="0.13,0.08"];
+edge [color="#647F8D",fontname="DejaVu Sans",fontsize=10,arrowsize=0.65];
+X [label="EXEGESE\ncomando tipado"];
+P [label="StaticGrants D10\nmissão, tarefa, inputs",fillcolor="#DDF2E5"];
+L [label="Executor POSIX estrito"];
+R [label="SQLite recibos\nbinding de perfil",shape=cylinder];
+W [label="Laboratório Windows\nhandle autorizado",fillcolor="#FFF1CE"];
+N [label="WindowsMissionProbe\nsem RPC / catálogo",fillcolor="#FFF1CE"];
+H [label="Sonda D9 por handles"];
+M [label="Verificador independente\ncritério e evidência",fillcolor="#DDF2E5"];
+G [label="Gate nativo pendente",style="rounded,dashed,filled",fillcolor="#F7DFDF"];
+X -> P -> L; L -> M; M -> R [label="recibo POSIX"]; W -> N; N -> P [label="grant"]; N -> H -> M; N -> G [style=dashed]; {rank=same; X; W} {rank=same; L; N} {rank=same; R; G}
+}

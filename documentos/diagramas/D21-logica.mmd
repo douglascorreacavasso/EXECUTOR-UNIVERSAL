@@ -1,0 +1,18 @@
+flowchart TD
+    a["Configuração local aprovada"]
+    b["Windows + raiz NTFS<br/>Identidade e caminho final"]
+    c["Política / predecessores"]
+    d["Prova prévia válida?"]
+    e["Não: negar antes de observar"]
+    f["Sim: duas aberturas por handle"]
+    g["Observação e critério?"]
+    h["Recibo failed, sem prova"]
+    i["Recibo verificado / lookup"]
+    a --> b
+    b --> c
+    c --> d
+    d -->|Não| e
+    d -->|Sim| f
+    f --> g
+    g -->|Não| h
+    g -->|Sim| i

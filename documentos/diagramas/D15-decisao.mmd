@@ -1,0 +1,23 @@
+flowchart TB
+  a["Contrato + política local"]
+  b["Chave existente?"]
+  c["Revalidar identidade,<br/>recibo e evidência"]
+  d["Recibo e predecessores<br/>válidos?"]
+  e["Predecessores<br/>com prova válida?"]
+  f["Observar duas vezes"]
+  g["Observação coerente<br/>e verificada?"]
+  h["Recibo salvo,<br/>sem nova leitura"]
+  i["Recusar; não reparar<br/>por repetição"]
+  j["Persistir recibo<br/>de sucesso ou falha"]
+  k["Lookup: None"]
+  a --> b
+  b -->|sim| c
+  c --> d
+  d -->|sim| h
+  d -->|não| i
+  b -->|execute novo| e
+  b -->|lookup sem chave| k
+  e -->|sim| f
+  e -->|não| i
+  f --> g
+  g -->|sim / não| j

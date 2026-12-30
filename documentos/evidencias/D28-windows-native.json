@@ -1,0 +1,79 @@
+{
+  "workflow_run": 52648846054,
+  "workflow_job": 162928808870,
+  "commit": "0fbe170d9f2fbb1caa74537f67f2eae8294d8ae4",
+  "evidence": {
+    "executed": true,
+    "platform": "Windows",
+    "scenarios": [
+      {
+        "criterion": "files.locate_lines",
+        "entries": [
+          "a.txt",
+          "b.txt"
+        ],
+        "receipts": 2,
+        "lookup_replay": true,
+        "unlisted_denied": true,
+        "before_predecessor_denied": true,
+        "value": {
+          "bytes": 14,
+          "lines": 3,
+          "path": "b.txt",
+          "sha256": "b6285c57e8797db5d4c51c80d6f11938afda9b11c6a003549709189e9b4b92a2"
+        }
+      },
+      {
+        "criterion": "files.locate_text",
+        "entries": [
+          "a.txt",
+          "b.txt"
+        ],
+        "receipts": 2,
+        "lookup_replay": true,
+        "unlisted_denied": true,
+        "before_predecessor_denied": true,
+        "value": {
+          "bytes": 14,
+          "matches": 1,
+          "path": "b.txt",
+          "sha256": "b6285c57e8797db5d4c51c80d6f11938afda9b11c6a003549709189e9b4b92a2"
+        }
+      },
+      {
+        "criterion": "files.locate_sha256",
+        "entries": [
+          "a.txt",
+          "b.txt"
+        ],
+        "receipts": 2,
+        "lookup_replay": true,
+        "unlisted_denied": true,
+        "before_predecessor_denied": true,
+        "value": {
+          "bytes": 14,
+          "path": "b.txt",
+          "sha256": "b6285c57e8797db5d4c51c80d6f11938afda9b11c6a003549709189e9b4b92a2"
+        }
+      }
+    ],
+    "symlink_fixture_created": true,
+    "hardlinks_excluded": true,
+    "entry_limit_denied": true,
+    "root_mismatch_denied": true,
+    "d21_not_promoted": true,
+    "files_unchanged": true,
+    "homologated": false
+  },
+  "d21_regression": {
+    "executed": true,
+    "platform": "Windows",
+    "criteria": 8,
+    "capabilities": 6,
+    "receipts": 8,
+    "hardlink_refused": true,
+    "replay_unchanged": true,
+    "root_mismatch_denied": true,
+    "homologated": false
+  }
+}

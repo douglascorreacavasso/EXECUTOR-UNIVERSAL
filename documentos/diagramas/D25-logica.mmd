@@ -1,0 +1,9 @@
+flowchart TD
+A[Contrato do EXEGESE] --> B{Escopo e capacidade válidos?}
+B -- Não --> N[Recusar sem efeito]
+B -- Sim --> C{Recibo já registrado?}
+C -- Sim --> D[Consulta ao journal]
+C -- Não --> E[Adaptador nativo read-only]
+E --> F[Persistir recibo + prova]
+F --> G[ÍMPETO verifica]
+D --> G

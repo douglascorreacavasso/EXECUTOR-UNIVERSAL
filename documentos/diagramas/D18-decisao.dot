@@ -1,0 +1,18 @@
+digraph G {
+graph [rankdir=TB,bgcolor="white",pad="0.15",nodesep="0.32",ranksep="0.40"];
+node [shape=box,style="rounded,filled",fillcolor="#edf4f8",color="#384d60",penwidth=1.2,fontname="DejaVu Sans",fontsize=14,margin="0.14,0.10"];
+edge [color="#395266",fontname="DejaVu Sans",fontsize=11,arrowsize=0.75];
+a [label="Lookup autorizado\n(snapshot SQLite)",shape=box];
+b [label="Mais de um recibo da tarefa\nou outra chave existente?",shape=diamond];
+c [label="Recusar identidade divergente\nRPC invalid",shape=box];
+d [label="Chave encontrada?",shape=diamond];
+e [label="None: ausência confirmada",shape=box];
+f [label="Validar recibo e dependências\nsem executar",shape=box];
+g [label="Prova única ou erro",shape=box];
+a -> b [label=""];
+b -> c [label="sim"];
+b -> d [label="não"];
+d -> e [label="não"];
+d -> f [label="sim"];
+f -> g [label=""];
+}

@@ -1,0 +1,22 @@
+digraph D23 {
+ graph [rankdir=TB,bgcolor="white",pad=.08,nodesep=.21,ranksep=.19];
+ node [shape=box,style="rounded,filled",fillcolor="#eef4fa",color="#275477",fontname="DejaVu Sans",fontsize=13,margin=".10,.06"];
+ edge [fontname="DejaVu Sans",fontsize=10,color="#52677b",arrowsize=.65];
+ a [label="Comando admitido + perfil local"];
+ b [label="Política e escopo válidos?",shape=diamond,fillcolor="#fff2cd"];
+ c [label="Não: recusar antes do efeito",fillcolor="#fce8e6"];
+ d [label="Sim: observar fixture"];
+ e [label="Validar prova e gravar recibo"];
+ f [label="Retornar recibo ao ÍMPETO"];
+ g [label="Regra revogada ou cancelada?",shape=diamond,fillcolor="#fff2cd"];
+ h [label="Sim: preservar prova; sem novo despacho",fillcolor="#fce8e6"];
+ i [label="Não: próxima admissão controlada",fillcolor="#fce8e6",fillcolor="#e0f2e7"];
+ a -> b;
+ b -> c [label="Não"];
+ b -> d [label="Sim"];
+ d -> e;
+ e -> f;
+ f -> g;
+ g -> h [label="Sim"];
+ g -> i [label="Não"];
+}
