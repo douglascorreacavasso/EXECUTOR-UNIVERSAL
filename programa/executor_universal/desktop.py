@@ -4,7 +4,7 @@ import json
 from contextlib import closing
 from pathlib import Path
 from .core import Executor,platform_profile
-from .windows_executor import WindowsExecutor
+from .windows_executor import windows_profile
 from .protocolo import canonical,validate
 from .proof import verified_observation
 
@@ -14,13 +14,13 @@ class ExecutionDesktop:
         if type(c) is not dict or set(c) not in ({"mission","db","root"},{"mission","db","root","strict_static"},{"mission","db","root","windows_candidate"}):
             raise ValueError("perfil de consulta não suportado")
         validate("mission",c["mission"])
-        if "windows_candidate" in c and (type(c["windows_candidate"]) is not dict or set(c["windows_candidate"])!={"approved","root_identity"}):
-            raise ValueError("perfil Windows inválido")
+        if "windows_candidate" in c:windows_profile(c["windows_candidate"])
         self._config=json.loads(canonical(c))
     def _open(self):
         c=self._config
         if "windows_candidate" in c:
-            return WindowsExecutor(c["db"],c["root"],c["mission"],**c["windows_candidate"],read_only=True)
+            adapter,options=windows_profile(c["windows_candidate"])
+            return adapter(c["db"],c["root"],c["mission"],**options,read_only=True)
         return Executor(c["db"],c["root"],c["mission"],strict_static=c.get("strict_static",False),read_only=True)
     def context(self):
         return {"mission_id":self._config["mission"]["mission_id"],"scope":self._config["mission"]["scope"]}
